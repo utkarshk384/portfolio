@@ -1,0 +1,65 @@
+.listening {
+  min-width: 0;
+  color: #fffaf0;
+  font-family: var(--raleway-font, "Raleway"), sans-serif;
+  text-shadow: 0 2px 5px #00111e;
+}
+
+.listening .heading {
+  margin: 0;
+  color: #fff0d5;
+  font: 700 clamp(2rem, 4.4vw, 5.25rem) / 1.08 Georgia, serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0.65em 0 0.55em;
+  font-size: clamp(1rem, 1.6vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.brand svg {
+  width: 1.55em;
+  height: 1.55em;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: clamp(4.5rem, 10vw, 10rem) minmax(0, 1fr);
+  gap: clamp(1rem, 2.3vw, 2.5rem);
+  align-items: start;
+  font-size: clamp(1rem, 1.7vw, 1.875rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10%;
+}
+
+.artist {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.86em;
+  color: #c8e4ed;
+}
+
+.row:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--accent, #ffc95b);
+  outline-offset: 6px;
+}

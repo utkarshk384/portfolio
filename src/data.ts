@@ -1,4 +1,4 @@
-import { TechIconType } from "@/components";
+import type { TechIconType } from "@/components";
 
 export const data: IData = {
   navigationText: {
@@ -6,6 +6,7 @@ export const data: IData = {
     about: ["About", "Me"],
     experience: ["My", "Experiences"],
     projects: ["My", "Projects"],
+    certifications: ["My", "Certifications"],
     tools: ["My", "Tools"],
   },
 
@@ -23,6 +24,17 @@ export const data: IData = {
       position: "DevOPS Engineer I",
       duration: "March 2024 - Current",
       logoUrl: "/experience/dotcom-team.webp",
+      highlights: [
+        ["Backend APIs", "I built APIs for notifications and referrals."],
+        [
+          "Database performance",
+          "I normalized database tables and optimized queries.",
+        ],
+        [
+          "Continuous integration",
+          "I packaged the application with Docker for CI.",
+        ],
+      ],
       description: [
         "Worked on core backend of the product by creating various APIs and systems such as the notification system, referral system, and trash functionalities.",
         "Collaborated with the frontend team to integrate APIs and ensure smooth data flow.",
@@ -45,6 +57,20 @@ export const data: IData = {
       position: "Backend Engineer",
       duration: "March 2023 - March 2024",
       logoUrl: "/experience/qwikskills.webp",
+      highlights: [
+        [
+          "Backend features",
+          "I worked on the notification, referral and trash features.",
+        ],
+        [
+          "API integration",
+          "I worked with the frontend team to connect the interface to our APIs.",
+        ],
+        [
+          "Code reviews",
+          "I reviewed changes with the team and helped improve the codebase.",
+        ],
+      ],
       description: [
         "Worked on core backend of the product by creating various APIs and systems such as the notification system, referral system, and trash functionalities.",
         "Collaborated with the frontend team to integrate APIs and ensure smooth data flow.",
@@ -113,6 +139,7 @@ type ExperienceItemProps = {
   duration: string;
   logoUrl: string;
   companyName: string;
+  highlights: [string, string][];
   description: string[];
 };
 
@@ -132,6 +159,7 @@ interface IData {
     about: [string, string];
     experience: [string, string];
     projects: [string, string];
+    certifications: [string, string];
     tools: [string, string];
   };
   hero: string[];

@@ -74,3 +74,6 @@ html {
 .slider-wrapper {
   border-radius: 8px !important;
 }
+html:has([data-paused="true"]) {
+  scroll-behavior: auto;
+}

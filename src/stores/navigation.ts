@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-export type Routes = "home" | "about" | "experience" | "projects" | "tools";
+export type Routes =
+  | "home"
+  | "about"
+  | "experience"
+  | "projects"
+  | "certifications"
+  | "tools";
 
 type NavigationState = {
   isDrawerOpen: boolean;

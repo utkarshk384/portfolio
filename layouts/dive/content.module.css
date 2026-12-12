@@ -1,0 +1,494 @@
+.about,
+.experience,
+.projects,
+.certifications,
+.tools {
+  --body-size: clamp(1rem, 1.45vw, 1.42rem);
+  --title-size: clamp(1.6rem, 2.75vw, 3rem);
+  color: var(--cream);
+  font-size: var(--body-size);
+  font-weight: 500;
+  line-height: 1.46;
+  text-shadow: 0 2px 6px #00182c, 0 1px 2px #00182c;
+}
+
+.about,
+.tools,
+.job > p,
+.role,
+.projectRow,
+.credential,
+.certifications > p {
+  padding-left: var(--inset);
+}
+
+.about h3,
+.job h3,
+.work h3,
+.preview h3,
+.credential h3,
+.group h3 {
+  font: bold var(--title-size) / 1.13 Georgia, serif;
+  text-wrap: balance;
+}
+
+.action,
+.projectRow button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  min-height: 44px;
+  font: italic 600 clamp(1.13rem, 1.8vw, 1.8rem) / 1.25 Georgia, serif;
+  color: var(--gold);
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+  scroll-margin-top: 22vh;
+}
+
+.action svg,
+.projectRow button svg,
+.inspect dt svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+
+.action::-webkit-details-marker {
+  display: none;
+}
+
+.action:hover,
+.projectRow button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.action:focus-visible,
+.projectRow button:focus-visible,
+.credential:focus-visible,
+.controls button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.about {
+  max-width: calc(var(--inset) + clamp(32rem, 37vw, 41rem));
+  font-size: clamp(1.08rem, 1.77vw, 1.78rem);
+  line-height: 1.4;
+}
+
+.about h3 {
+  font-size: clamp(1.68rem, 3vw, 3.3rem);
+}
+
+.about p,
+.inspect {
+  margin-top: 0.9em;
+}
+
+.about kbd {
+  font: inherit;
+}
+
+.inspect[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.inspect dl {
+  font-size: var(--body-size);
+}
+
+.inspect dt,
+.work dt {
+  color: var(--gold);
+  font: italic 600 1.25em / 1.2 Georgia, serif;
+  margin-top: 0.85em;
+}
+
+.inspect dt {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+}
+
+.inspect dd,
+.work dd {
+  margin-top: 0.15em;
+}
+
+.role,
+.projectRow,
+.credential {
+  position: relative;
+}
+
+.job h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.job h3 img {
+  width: 1.14em;
+  height: 1.14em;
+  border-radius: 0.17em;
+}
+
+.role p {
+  margin: 0.2em 0;
+  font: italic 1.32em / 1.24 Georgia, serif;
+}
+
+.job .action {
+  margin-left: var(--inset);
+}
+
+.job ~ .job {
+  margin-top: clamp(2rem, 6vw, 7rem);
+}
+
+.work,
+.preview {
+  margin: 1.25rem 0 0 var(--inset);
+}
+
+.work dl {
+  max-width: 58ch;
+}
+
+.work .stack {
+  margin-top: 1.3em;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2em 0;
+  font-size: 0.94em;
+  font-weight: 600;
+}
+
+.stack li:not(:last-child)::after {
+  content: "·";
+  color: var(--gold);
+  margin: 0 0.55em;
+}
+
+.projectRow {
+  padding-block: clamp(0.4rem, 1.1vw, 1.4rem);
+}
+
+.projectRow button {
+  color: var(--cream);
+  font-size: clamp(1.28rem, 1.95vw, 2.16rem);
+  font-weight: 500;
+  font-style: normal;
+}
+
+.projectRow button[aria-expanded="true"] {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.preview {
+  margin-block: 0.55rem 1.5rem;
+}
+
+.preview h3 {
+  margin-top: 0.35em;
+}
+
+.preview p,
+.preview .stack {
+  margin-top: 0.35em;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6em;
+  margin-top: 0.2em;
+}
+
+.gallery {
+  position: relative;
+  perspective: 65rem;
+}
+
+.screenshot {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16/9;
+  background: #0b3655;
+  border: 1px solid #c2e9ff80;
+}
+
+.screenshot img {
+  object-fit: contain;
+  filter: grayscale(1);
+}
+
+.screenshot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #248ac7;
+  mix-blend-mode: color;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #001b33ed;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls button {
+  padding: 12px;
+  color: var(--gold);
+}
+
+.controls button:focus-visible {
+  outline-offset: -3px;
+}
+
+.controls svg {
+  width: 20px;
+  height: 20px;
+}
+
+.certifications > p {
+  margin-bottom: 0.5em;
+  font-size: 1.22em;
+  font-weight: 600;
+}
+
+.credential {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35em 1em;
+  padding-block: 0.85em;
+}
+
+.credential + .credential::after {
+  position: absolute;
+  inset: 0 0 auto var(--inset);
+  content: "";
+  height: 1px;
+  background: #cfe8f778;
+}
+
+.credential h3 {
+  font-size: clamp(1.2rem, 2.3vw, 2.38rem);
+}
+
+.credential em {
+  color: var(--gold);
+  font: italic 1.15em Georgia, serif;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(3rem, 6.5vw, 6.8rem);
+  aspect-ratio: 0.9;
+  grid-row: span 3;
+  background: linear-gradient(135deg, #fff7d3, var(--gold), #cd8d36);
+}
+
+.badge,
+.badge::before {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.badge::before {
+  position: absolute;
+  inset: 2px;
+  content: "";
+  background: radial-gradient(ellipse at top, #286988, #082440 75%);
+}
+
+.badge svg {
+  position: relative;
+  width: 62%;
+  color: var(--cream);
+}
+
+.tools {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.group {
+  position: relative;
+  isolation: isolate;
+}
+
+.group::before {
+  position: absolute;
+  z-index: -1;
+  inset: -10% -4%;
+  background: radial-gradient(ellipse, #107cc945, transparent 70%);
+  content: "";
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.group::after {
+  content: "";
+  position: absolute;
+  top: 24%;
+  right: 12%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #9af6ff;
+  box-shadow: -1em 3em 2px #80efff, 1em 5em 1px #8afaff, -2em 7em 1px #72cbff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.group:is(:hover, :focus-within)::after,
+.group:is(:hover, :focus-within)::before {
+  opacity: 1;
+}
+
+.group h3 {
+  font-style: italic;
+  color: var(--gold);
+  font-size: clamp(1.6rem, 3vw, 3.2rem);
+}
+
+.group ul {
+  display: grid;
+  gap: 0.65em;
+  margin-top: 1em;
+}
+
+.group li {
+  display: flex;
+  align-items: center;
+  gap: 0.95em;
+  font-size: clamp(1.12rem, 1.9vw, 2rem);
+  font-weight: 600;
+}
+
+.group li img {
+  width: 2.1em;
+  height: 2.1em;
+  object-fit: contain;
+}
+
+.group [data-tool="Express"] img,
+.group [data-tool="Django"] img {
+  background: var(--cream);
+  border-radius: 50%;
+}
+
+.group summary {
+  margin-top: 0.7em;
+  font-size: 1.08em;
+}
+
+.group details[open] summary span:first-child,
+.group details:not([open]) summary span:nth-child(2) {
+  display: none;
+}
+
+.group details[open] summary svg {
+  transform: rotate(45deg);
+}
+
+@media (min-width: 400px) and (max-width: 719px) {
+  .group ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .group li {
+    gap: 0.5em;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 720px) {
+  .tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2vw;
+  }
+
+  .credential {
+    grid-template-columns: auto minmax(0, 1fr) 18% auto;
+  }
+
+  .badge {
+    grid-row: auto;
+  }
+}
+
+@media (min-width: 960px) {
+  .experience,
+  .projects {
+    display: grid;
+    grid-template-columns: minmax(0, 0.79fr) minmax(0, 1fr);
+    grid-template-rows: max-content max-content 1fr;
+    column-gap: 3vw;
+    align-items: start;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr);
+  }
+
+  .job,
+  .projectRow {
+    grid-column: 1;
+  }
+
+  .work,
+  .preview {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin: calc(-1 * var(--heading-height)) 0 0;
+  }
+
+  .work h3 {
+    font-size: clamp(2rem, 3.2vw, 3.65rem);
+  }
+
+  .preview {
+    margin-top: calc(-0.35 * var(--heading-height));
+  }
+
+  .credential {
+    padding-block: 0.52em;
+    font-size: 1.18em;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .screenshot,
+  .group::before,
+  .group::after {
+    transition: transform 300ms ease-out, opacity 300ms ease-out;
+  }
+
+  .gallery:hover .screenshot {
+    transform: rotateX(1deg) rotateY(-2deg);
+  }
+
+  .group:is(:hover, :focus-within)::after {
+    transform: translateY(-1.5rem);
+  }
+}

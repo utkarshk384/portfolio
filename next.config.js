@@ -34,6 +34,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/certifications",
+        destination: "/#certifications",
+        permanent: true,
+      },
+      {
         source: "/tools",
         destination: "/#tools",
         permanent: true,
