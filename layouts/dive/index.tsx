@@ -375,7 +375,7 @@ export function Dive() {
           </section>
         ))}
       </main>
-      {submerged && <Wildlife section={section} paused={paused} />}
+      {submerged && <Wildlife paused={paused} />}
     </div>
   );
 }

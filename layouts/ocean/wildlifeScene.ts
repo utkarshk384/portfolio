@@ -9,6 +9,30 @@ import {
 
 const { clamp, damp } = THREE.MathUtils;
 const { sin, cos, PI } = Math;
+// Match --hover in dive.module.css.
+const hoverSeconds = 0.7;
+function hoverProgress(value: number, active: boolean, dt: number) {
+  return clamp(value + (active ? dt : -dt) / hoverSeconds, 0, 1);
+}
+function ease(value: number) {
+  return THREE.MathUtils.smoothstep(value, 0, 1);
+}
+// A moving target may only cross the pointer for one frame. Complete the
+// opening motion, hold while hovered, then ease back over the remaining time.
+function reaction() {
+  let value = 0;
+  let rising = false;
+  return (over: boolean, dt: number) => {
+    if (over) rising = true;
+    if (rising) {
+      value = Math.min(1, value + dt / (hoverSeconds * 0.25));
+      if (value === 1) rising = false;
+    } else {
+      value = Math.max(0, value - dt / (hoverSeconds * 0.75));
+    }
+    return ease(value);
+  };
+}
 const control =
   'a,button,input,select,textarea,summary,video,iframe,[role="button"],[role="dialog"],[contenteditable],[tabindex]';
 
@@ -28,40 +52,108 @@ function glowSprite() {
       map: new THREE.CanvasTexture(canvas),
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      depthTest: false,
+      depthTest: true,
     })
   );
 }
 
-export function createWildlife(canvas: HTMLCanvasElement) {
-  let renderer: THREE.WebGLRenderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power",
-    });
-  } catch {
-    // The illustrated background remains visible when WebGL is unavailable.
-    return;
-  }
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(0, 1, 1, 0, 1, 2000);
-  camera.position.z = 1000;
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const fine = window.matchMedia("(any-pointer: fine)");
-  const shark = new THREE.Mesh(reefShark(), swimMaterial("shark"));
-  const distant = new THREE.Mesh(shark.geometry, swimMaterial("shark"));
+function createAngler() {
   const model = anglerfish();
-  const angler = new THREE.Mesh(model.head, swimMaterial("angler"));
-  const jaw = new THREE.Mesh(model.jaw, angler.material);
+  const body = new THREE.Mesh(model.head, swimMaterial("angler"));
+  const jaw = new THREE.Mesh(model.jaw, body.material);
   jaw.position.set(20, -4, 0);
   const glow = glowSprite();
   glow.position.set(55, 24, 0);
-  angler.add(jaw, glow);
+  body.add(jaw, glow);
+  return Object.assign(body, { jaw, glow });
+}
 
-  const fish = Array.from({ length: 16 }, (_, i) => ({
+function createGeometry() {
+  return {
+    reef: reefShark(),
+    fish: reefFish(),
+    ring: new THREE.RingGeometry(0.88, 1, 24),
+  };
+}
+
+export function createWildlife(parent: THREE.Scene, invalidate: () => void) {
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>("main section[data-art]")
+  );
+  const geometry = createGeometry();
+  const habitats = sections.map((element, i) =>
+    createHabitat(parent, element, i / Math.max(1, sections.length - 1), geometry)
+  );
+
+  function scroll() {
+    habitats.forEach((habitat) => habitat.scroll());
+    invalidate();
+  }
+  const leave = () => habitats.forEach((habitat) => habitat.leave());
+  const move = (event: PointerEvent) =>
+    habitats.forEach((habitat) => habitat.move(event));
+  const down = (event: PointerEvent) =>
+    habitats.forEach((habitat) => habitat.down(event));
+  const up = (event: PointerEvent) =>
+    habitats.forEach((habitat) => habitat.up(event));
+
+  window.addEventListener("scroll", scroll, { passive: true });
+  window.addEventListener("pointermove", move, { passive: true });
+  window.addEventListener("pointerdown", down, { passive: true });
+  window.addEventListener("pointerup", up, { passive: true });
+  window.addEventListener("blur", leave);
+  document.addEventListener("pointerleave", leave);
+  return {
+    draw(width: number, height: number, dt: number, elapsed: number) {
+      habitats.forEach((habitat) => habitat.draw(width, height, dt, elapsed));
+    },
+    dispose() {
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("blur", leave);
+      document.removeEventListener("pointerleave", leave);
+      habitats.forEach((habitat) => habitat.dispose());
+      geometry.reef.head.dispose();
+      geometry.reef.jaw.dispose();
+      geometry.fish.dispose();
+      geometry.ring.dispose();
+    },
+  };
+}
+
+function createHabitat(
+  parent: THREE.Scene,
+  element: HTMLElement,
+  depth: number,
+  { reef, fish: fishGeometry, ring }: ReturnType<typeof createGeometry>
+) {
+  const scene = new THREE.Group();
+  scene.name = element.id;
+  parent.add(scene);
+  const shallow = element.id === "about" ? 1 : 0;
+  let hoverDelta = 0;
+  function makeShark() {
+    const body = new THREE.Mesh(reef.head, swimMaterial("shark"));
+    const lower = new THREE.Mesh(reef.jaw, body.material);
+    lower.position.copy(reef.hinge);
+    body.add(lower);
+    return Object.assign(body, { lower, opening: reaction() });
+  }
+  const sharks = Array.from(
+    { length: THREE.MathUtils.randInt(1, 3) },
+    makeShark
+  );
+  const schools = THREE.MathUtils.randInt(1, 3);
+  sharks.forEach((body, i) => {
+    body.material.uniforms.light.value =
+      (0.54 + 0.46 * shallow) * (1 - i * 0.18);
+  });
+  const angler = element.id === "footer" ? createAngler() : null;
+  if (angler) scene.add(angler);
+
+  const fish = Array.from({ length: schools * 8 }, (_, i) => ({
     x: 0,
     y: 0,
     dx: 0,
@@ -71,19 +163,22 @@ export function createWildlife(canvas: HTMLCanvasElement) {
     seed: i * 2.39996,
     yaw: 0,
     fleeUntil: 0,
+    dodge: reaction(),
+    dodging: false,
+    side: 1,
   }));
   const school = new THREE.InstancedMesh(
-    reefFish(),
+    fishGeometry,
     swimMaterial("school"),
     fish.length
   );
+  school.material.uniforms.light.value = 1 - 0.76 * depth;
   school.frustumCulled = false;
   school.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const color = new THREE.Color();
   const transform = new THREE.Object3D();
-  scene.add(shark, distant, angler, school);
+  scene.add(...sharks, school);
 
-  const ring = new THREE.RingGeometry(0.88, 1, 24);
   const bubbles = Array.from({ length: 24 }, () => {
     const mesh = new THREE.Mesh(
       ring,
@@ -112,20 +207,23 @@ export function createWildlife(canvas: HTMLCanvasElement) {
 
   let width = 0,
     height = 0,
-    time = 0,
-    previous = 0,
-    frames = 0,
-    sampled = 0;
+    viewportHeight = 0,
+    time = depth * 17;
   let small = false,
-    economy = false,
-    paused = false,
-    section = "";
+    paused = false;
+  const blend = (deep: number, surface: number) =>
+    shallow && !small ? surface : deep;
   let huntUntil = 0,
     biteUntil = 0,
+    biteDuration = hoverSeconds,
+    glowProgress = 0,
     cooldown = 0,
     trail = 0;
   let prey: (typeof fish)[number] | undefined;
-  let turn = 0,
+  let hunter = sharks[0];
+  let sharkPhase = depth * 9,
+    anglerTurn = -0.25,
+    tapBiteUntil = 0,
     pursuitX = 0,
     pursuitY = 0,
     trackingX = 0,
@@ -135,12 +233,17 @@ export function createWildlife(canvas: HTMLCanvasElement) {
   const target = new THREE.Vector2();
   const mouth = new THREE.Vector3();
   let textRects: DOMRect[] | undefined;
-  const stopped = () =>
-    paused || motion.matches || document.hidden || section === "home";
-  const reef = () => section === "about" && !small;
+  const stopped = () => paused || document.hidden;
+
+  function localY(event: PointerEvent) {
+    return viewportHeight - event.clientY - scene.position.y;
+  }
 
   function openWater(event: PointerEvent) {
     if (
+      !scene.visible ||
+      localY(event) < 0 ||
+      localY(event) >= height ||
       stopped() ||
       !event.isPrimary ||
       !(event.target instanceof Element) ||
@@ -154,7 +257,7 @@ export function createWildlife(canvas: HTMLCanvasElement) {
       )
     )
       .map((el) => el.getBoundingClientRect())
-      .filter((r) => r.bottom > 0 && r.top < height);
+      .filter((r) => r.bottom > 0 && r.top < viewportHeight);
     return !textRects.some(
       (r) =>
         event.clientX >= r.left &&
@@ -173,13 +276,23 @@ export function createWildlife(canvas: HTMLCanvasElement) {
   }
   function move(event: PointerEvent) {
     if (
-      event.pointerType !== "mouse" ||
-      !fine.matches ||
+      event.pointerType === "touch" ||
       event.buttons ||
       !openWater(event)
     )
       return leave();
-    pointer.set(event.clientX, height - event.clientY);
+    pointer.set(event.clientX, localY(event));
+    if (
+      angler &&
+      time >= cooldown &&
+      pointer.distanceTo(target.set(angler.position.x, angler.position.y)) <
+        angler.scale.x * 67
+    ) {
+      biteDuration = hoverSeconds;
+      biteUntil = time + biteDuration;
+      cooldown = time + 2.5;
+      target.copy(pointer);
+    }
     if (time >= trail) {
       burst(pointer.x, pointer.y, 1);
       trail = time + 0.095;
@@ -191,7 +304,7 @@ export function createWildlife(canvas: HTMLCanvasElement) {
     let distance = Infinity;
     for (let i = 0; i < school.count; i++) {
       const f = fish[i];
-      const d = Math.hypot(f.x - shark.position.x, f.y - shark.position.y);
+      const d = Math.hypot(f.x - hunter.position.x, f.y - hunter.position.y);
       if (d < distance && f.x > 0 && f.x < width) {
         best = f;
         distance = d;
@@ -203,12 +316,12 @@ export function createWildlife(canvas: HTMLCanvasElement) {
   function down(event: PointerEvent) {
     tap.set(Infinity, Infinity);
     if (event.button === 0 && openWater(event))
-      tap.set(event.clientX, height - event.clientY);
+      tap.set(event.clientX, localY(event));
   }
 
   function up(event: PointerEvent) {
     const x = event.clientX,
-      y = height - event.clientY;
+      y = localY(event);
     if (Math.hypot(x - tap.x, y - tap.y) > 9 || !openWater(event)) return;
     burst(x, y, 1, true);
     let dart = false;
@@ -223,108 +336,133 @@ export function createWildlife(canvas: HTMLCanvasElement) {
     }
     if (dart) burst(x, y, 7);
     if (time < cooldown) return;
-    if (
-      shark.visible &&
-      Math.hypot(x - shark.position.x, (y - shark.position.y) * 1.7) <
-        shark.scale.x * 53 + 18
-    ) {
+    const clicked = sharks.find(
+      (body) =>
+        body.visible &&
+        Math.hypot(x - body.position.x, (y - body.position.y) * 2) <
+          body.scale.x * 52 + 10
+    );
+    if (clicked) {
+      hunter = clicked;
       prey = nearest();
       if (prey) {
         huntUntil = time + 1.8;
         cooldown = time + 5;
       }
     } else if (
-      angler.visible &&
+      angler &&
       Math.hypot(x - angler.position.x, y - angler.position.y) <
         angler.scale.x * 66 + 26
     ) {
-      biteUntil = time + 0.68;
+      biteDuration = 0.68;
+      biteUntil = time + biteDuration;
+      tapBiteUntil = biteUntil;
       cooldown = time + 1.25;
       target.set(x, y);
     }
   }
 
-  function swimSharks(dt: number) {
-    const t = time * (reef() ? 0.24 : 0.16);
-    const length = Math.min(
-      width * (small ? 0.39 : reef() ? 0.26 : 0.235),
-      height * (reef() ? 0.49 : 0.36),
-      410
-    );
-    const baseX =
-      width * (reef() ? 0.765 + 0.082 * sin(t) : 0.54 + 0.245 * sin(t));
-    const baseY =
-      height *
-      (reef() ? 0.45 + 0.054 * sin(t * 1.7) : 0.119 + 0.018 * sin(t * 1.7));
-    if (time >= huntUntil) prey = undefined;
-    const curious =
-      Math.hypot(pointer.x - baseX, pointer.y - baseY) < length * 0.7;
-    const seek = prey ?? (curious ? nearest() : undefined);
-    const limit = length * (prey ? 0.8 : 0.17);
-    const dx = seek ? seek.x - baseX : 0;
-    const dy = seek ? seek.y - baseY : 0;
-    pursuitX = damp(pursuitX, clamp(dx, -limit, limit), prey ? 3 : 1.65, dt);
-    pursuitY = damp(pursuitY, clamp(dy, -limit, limit), 2, dt);
-    const x = clamp(
-      baseX + pursuitX,
-      width * (reef() ? 0.665 : 0.24),
-      width * 0.86
-    );
-    const y = clamp(
-      baseY + pursuitY,
-      height * (reef() ? 0.24 : 0.092),
-      height * (reef() ? 0.66 : 0.162)
-    );
-    const yaw = seek
-      ? dx > 0
-        ? -0.35
-        : -PI + 0.35
-      : Math.atan2(-0.28, cos(t));
-    turn = damp(turn, yaw, prey ? 4 : 2.8, dt);
-    shark.position.set(x, y, 0);
-    shark.scale.setScalar(length / 100);
-    shark.rotation.set(
-      0.19,
-      turn,
-      seek ? clamp(dy / length, -0.22, 0.22) : 0.064 * cos(t * 1.7),
-      "YXZ"
-    );
-    shark.material.uniforms.phase.value += dt * (prey ? 8 : 3.3);
-    distant.position.set(
-      width * (0.8 + 0.106 * sin(2 + t)),
-      height * (0.695 + 0.033 * sin(t + 2)),
-      -140
-    );
-    distant.scale.setScalar(length / 198);
-    distant.rotation.set(0.15, Math.atan2(-0.29, cos(2 + t)), 0.06, "YXZ");
-    distant.material.uniforms.phase.value = time * 4;
+  function animateJaw(body: typeof hunter) {
+    const dx = pointer.x - body.position.x;
+    const dy = pointer.y - body.position.y;
+    const span = Math.max(0.35, Math.abs(cos(body.rotation.y)));
+    const hover =
+      body.visible && Math.hypot(dx / span, dy * 3) < body.scale.x * 52;
+    body.lower.rotation.z = -0.61 * body.opening(hover, hoverDelta);
   }
 
-  function swimSchool(dt: number) {
+  function swimSharks(dt: number) {
+    sharkPhase += dt * blend(0.16, 0.24);
+    const length = Math.min(
+      width * (small ? 0.39 : blend(0.235, 0.26)),
+      viewportHeight * blend(0.36, 0.49),
+      410
+    );
+    if (time >= huntUntil || !hunter.visible) prey = undefined;
+    const limit = length * 0.8;
+    for (let i = 0; i < sharks.length; i++) {
+      const body = sharks[i];
+      if (!body.visible) continue;
+      const t = sharkPhase * (1 + i * 0.12) + i * 2.2;
+      const baseX = width * blend(0.54 + 0.34 * sin(t), 0.765 + 0.14 * sin(t));
+      const lane = [0.12, 0.84, 0.41][i];
+      const baseY =
+        height *
+        blend(
+          lane + 0.035 * sin(t * 1.7),
+          0.45 + (i === 1 ? 0.24 : i === 2 ? -0.23 : 0) + 0.054 * sin(t * 1.7)
+        );
+      const hunting = body === hunter && prey;
+      const dx = hunting ? hunting.x - baseX : 0;
+      const dy = hunting ? hunting.y - baseY : 0;
+      if (body === hunter) {
+        pursuitX = damp(
+          pursuitX,
+          clamp(dx, -limit, limit),
+          hunting ? 3 : 1.65,
+          dt
+        );
+        pursuitY = damp(pursuitY, clamp(dy, -limit, limit), 2, dt);
+      }
+      body.position.set(
+        clamp(
+          baseX + (body === hunter ? pursuitX : 0),
+          width * 0.15,
+          width * 0.88
+        ),
+        clamp(
+          baseY + (body === hunter ? pursuitY : 0),
+          height * 0.07,
+          height * 0.93
+        ),
+        -i * 95
+      );
+      const yaw = hunting
+        ? dx > 0
+          ? -0.35
+          : -PI + 0.35
+        : Math.atan2(-0.28, cos(t));
+      const turn = dt ? damp(body.rotation.y, yaw, hunting ? 4 : 2.8, dt) : yaw;
+      body.rotation.set(
+        0.19,
+        turn,
+        hunting ? clamp(dy / length, -0.22, 0.22) : 0.064 * cos(t * 1.7),
+        "YXZ"
+      );
+      body.scale.setScalar((length * [1, 0.57, 0.72][i]) / 100);
+      body.material.uniforms.phase.value += dt * (hunting ? 8 : 3.3 + i);
+      animateJaw(body);
+    }
+  }
+
+  function swimSchool(dt: number, members: number) {
     const spacing = Math.min(width / 36, height / 19, 43);
     for (let i = 0; i < school.count; i++) {
       const f = fish[i];
-      const group = i % 2;
-      const t = time * 0.32 + group * PI + 0.62 + sin(f.seed) * 0.1;
-      const baseX =
-        width * (reef() ? 0.77 + 0.112 * sin(t) : 0.55 + 0.28 * sin(t));
+      const group = Math.floor(i / members);
+      const t = time * 0.32 + group * 2.45 + 0.62 + sin(f.seed) * 0.1;
+      const baseX = width * blend(0.53 + 0.31 * sin(t), 0.76 + 0.13 * sin(t));
       const baseY =
-        height * (reef() ? 0.29 + group * 0.28 : 0.095 + group * 0.086);
-      const x = baseX + spacing * (Math.floor(i / 2) - school.count / 4) * 0.88;
+        height * blend([0.15, 0.73, 0.36][group], 0.29 + group * 0.25);
+      const x = baseX + spacing * ((i % members) - (members - 1) / 2) * 0.88;
       const y =
         baseY + spacing * (0.64 * sin(f.seed) + 0.36 * sin(time + i * 0.6));
-      const predator =
-        shark.visible &&
-        Math.hypot(x - shark.position.x, y - shark.position.y) <
-          shark.scale.x * 58;
-      const near = Math.hypot(x - pointer.x, y - pointer.y) < 87;
-      const threat = near ? pointer : shark.position;
-      const flee = predator || near;
-      const force = near ? 86 : spacing * 1.55;
+      const predator = sharks.find(
+        (body) =>
+          body.visible &&
+          Math.hypot(x - body.position.x, y - body.position.y) <
+            body.scale.x * 58
+      );
+      const near = Math.hypot(f.x - pointer.x, f.y - pointer.y) < 87;
+      if (near && !f.dodging) f.side = f.y >= pointer.y ? 1 : -1;
+      const dodge = f.dodge(near, hoverDelta) * 86;
+      f.dodging = dodge > 0;
+      const threat = predator?.position;
+      const flee = !!threat;
+      const force = spacing * 1.55;
       const speed = time < f.fleeUntil ? 2.6 : flee ? 5 : 1.5;
-      f.dx =
-        damp(f.dx, flee ? Math.sign(x - threat.x) * force : 0, speed, dt) +
-        f.vx * dt;
+      const dodgeX = threat ? Math.sign(x - threat.x) * force : 0;
+      f.dx = damp(f.dx, dodgeX, speed, dt) + f.vx * dt;
       f.dy =
         damp(
           f.dy,
@@ -336,43 +474,40 @@ export function createWildlife(canvas: HTMLCanvasElement) {
       f.vx *= Math.exp(-4 * dt);
       f.vy *= Math.exp(-4 * dt);
       const nextX = clamp(
-        x + f.dx,
-        width * (reef() ? 0.55 : 0.1),
-        width * 0.985
+        x + f.dx + cos(t) * dodge * 0.55,
+        width * blend(0.1, 0.55),
+        width * 1.06
       );
-      const nextY = clamp(y + f.dy, 12, height * (reef() ? 0.74 : 0.235));
-      const yaw = Math.atan2(
-        -0.22,
-        cos(t) + (nextX - f.x) / Math.max(dt * 55, 1)
-      );
-      f.yaw = dt
-        ? damp(f.yaw, yaw, flee ? 10 : 5, dt)
-        : Math.atan2(-0.22, cos(t));
+      const nextY = clamp(y + f.dy + f.side * dodge * 0.58, 12, height * 0.94);
+      // A dodge offsets the swimming path without steering the fish.
+      const yaw = Math.atan2(-0.22, cos(t));
+      f.yaw = dt ? damp(f.yaw, yaw, 5, dt) : yaw;
       f.x = nextX;
       f.y = nextY;
-      transform.position.set(f.x, f.y, 60 + i);
+      transform.position.set(f.x, f.y, i % 3 === 0 ? 370 + i : 60 + i);
       transform.rotation.set(0, f.yaw, 0.13 * sin(time + f.seed), "YXZ");
       transform.scale.setScalar(
-        (0.23 + 0.05 * cos(f.seed)) * clamp(spacing / 32, 0.61, 1.27)
+        (0.34 + 0.07 * cos(f.seed)) * clamp(spacing / 32, 0.61, 1.27)
       );
       transform.updateMatrix();
       school.setMatrixAt(i, transform.matrix);
-      if (dt === 0) {
-        if (section === "about") color.setHex(i % 3 ? 0xfff5b4 : 0xf5a086);
-        else color.setRGB(0.12, 1.42, 4.2);
-        school.setColorAt(i, color);
-      }
+      color.setHex(i % 3 ? 0xffefae : 0xff9274);
+      color.g *= 1 + (1 - shallow) * 0.7;
+      color.b += (1 - shallow) * 2;
+      school.setColorAt(i, color);
     }
     school.instanceMatrix.needsUpdate = true;
-    if (!dt && school.instanceColor) school.instanceColor.needsUpdate = true;
+    if (school.instanceColor) school.instanceColor.needsUpdate = true;
     school.material.uniforms.phase.value = time * 8;
   }
 
   function drift(dt: number) {
+    if (!angler) return;
+    const { jaw, glow } = angler;
     const size = Math.min(width * (small ? 0.36 : 0.205), height * 0.337, 275);
     const x = width * (small ? 0.6 : 0.52) + size * 0.24 * sin(time * 0.38);
     const y = height * (small ? 0.245 : 0.21) + size * 0.035 * sin(time * 1.2);
-    const bite = Math.max(0, (biteUntil - time) / 0.68);
+    const bite = Math.max(0, (biteUntil - time) / biteDuration);
     const focus = bite ? target : pointer;
     const close = Math.hypot(x - focus.x, y - focus.y) < size * 1.15;
     const reach = size * (bite ? 0.32 : 0.17);
@@ -388,9 +523,9 @@ export function createWildlife(canvas: HTMLCanvasElement) {
       3,
       dt
     );
-    turn = damp(
-      turn,
-      close && focus.x < x - 8 ? -2.86 : -0.25,
+    anglerTurn = damp(
+      anglerTurn,
+      time < tapBiteUntil && focus.x < x - 8 ? -2.86 : -0.25,
       bite ? 7 : 2.2,
       dt
     );
@@ -398,25 +533,47 @@ export function createWildlife(canvas: HTMLCanvasElement) {
     angler.position.set(x + trackingX, y + trackingY, 0);
     angler.rotation.set(
       -0.07,
-      turn,
+      anglerTurn,
       (trackingY / size) * 2.8 + 0.035 * sin(time),
       "YXZ"
     );
     angler.material.uniforms.phase.value = time * 3.4;
     jaw.rotation.z =
-      -0.05 + 0.038 * sin(time * 2) - 0.52 * sin(PI * bite * bite);
-    glow.scale.setScalar(47 + 4 * sin(time * 2.7) + (close ? 14 : 0));
-    if (bite > 0 && bite <= 0.27 && bite + dt / 0.68 > 0.27) {
+      -0.05 + 0.038 * sin(time * 2) - 0.52 * sin(PI * ease(bite));
+    glowProgress = hoverProgress(glowProgress, close, dt);
+    glow.scale.setScalar(47 + 4 * sin(time * 2.7) + ease(glowProgress) * 14);
+    if (bite > 0 && bite <= 0.27 && bite + dt / biteDuration > 0.27) {
       angler.localToWorld(mouth.set(43, 2, 0));
-      burst(mouth.x, mouth.y, 12);
+      burst(mouth.x, mouth.y - scene.position.y, 12);
     }
   }
 
-  function draw(dt: number) {
+  function draw(w: number, h: number, dt: number, elapsed: number) {
+    hoverDelta = elapsed;
+    // The canvas is fixed. Only the group's origin follows the section.
+    // Scroll distance never drives a swim phase, heading, size or population.
+    const rect = element.getBoundingClientRect();
+    scene.position.y = h - rect.bottom;
+    scene.visible = rect.bottom > -80 && rect.top < h + 80;
+    if (!scene.visible) return;
+    if (width !== w || height !== rect.height || viewportHeight !== h) scroll();
+    width = w;
+    height = rect.height;
+    viewportHeight = h;
+    small = width < 800;
+    if (!dt && !paused) {
+      leave();
+      tap.set(Infinity, Infinity);
+      for (const b of bubbles) b.mesh.visible = false;
+    }
+    paused = !dt;
+    const members = small ? 5 : 8;
+    school.count = schools * members;
+    if (prey && fish.indexOf(prey) >= school.count) prey = undefined;
     time += dt;
-    if (shark.visible) swimSharks(dt);
-    if (school.visible) swimSchool(dt);
-    if (angler.visible) drift(dt);
+    swimSharks(dt);
+    swimSchool(dt, members);
+    drift(dt);
     for (const b of bubbles) {
       if (!b.mesh.visible) continue;
       b.age += dt * (b.ripple ? 1.45 : 1);
@@ -428,106 +585,28 @@ export function createWildlife(canvas: HTMLCanvasElement) {
       b.mesh.scale.setScalar(b.ripple ? 4 + b.age * 42 : b.size);
       b.mesh.material.opacity = (1 - b.age) * (b.ripple ? 0.23 : 0.45);
     }
-    renderer.render(scene, camera);
   }
-
-  function frame(now: number) {
-    if (!previous) previous = now;
-    const elapsed = now - previous;
-    if (elapsed < (small || economy ? 32 : 16)) return;
-    previous = now;
-    if (!economy && ++frames >= 60) {
-      if (now - sampled > 2600) {
-        economy = true;
-        resize();
-      }
-      frames = 0;
-      sampled = now;
-    }
-    draw(Math.min(0.05, elapsed / 1000));
-  }
-
-  function resize() {
-    scroll();
-    width = canvas.clientWidth || window.innerWidth;
-    height = canvas.clientHeight || window.innerHeight;
-    small = width < 800;
-    const ratio = Math.min(
-      window.devicePixelRatio,
-      economy ? 0.8 : small ? 1.25 : 1.5
-    );
-    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-    if (camera.right !== width || camera.top !== height)
-      renderer.setSize(width, height, false);
-    camera.right = width;
-    camera.top = height;
-    camera.updateProjectionMatrix();
-    distant.visible = reef();
-    distant.material.uniforms.light.value = 0.39;
-    shark.visible = ["about", "experience", "projects"].includes(section);
-    shark.material.uniforms.light.value =
-      section === "projects" ? 0.095 : section === "experience" ? 0.63 : 1;
-    angler.visible = section === "footer";
-    school.visible = !angler.visible;
-    school.count = school.visible ? (small || economy ? 8 : 16) : 0;
-    school.material.uniforms.light.value =
-      section === "about" ? 1 : section === "tools" ? 0.88 : 0.26;
-    if (section !== "home" && !document.hidden) draw(0);
-  }
-
-  function refresh() {
-    renderer.setAnimationLoop(null);
-    previous = frames = 0;
-    sampled = performance.now();
-    bubbles.forEach((b) => (b.mesh.visible = false));
-    resize();
-    if (!stopped()) renderer.setAnimationLoop(frame);
-  }
-
-  window.addEventListener("resize", resize);
-  window.addEventListener("scroll", scroll, { passive: true });
-  window.addEventListener("pointermove", move, { passive: true });
-  window.addEventListener("pointerdown", down, { passive: true });
-  window.addEventListener("pointerup", up, { passive: true });
-  window.addEventListener("blur", leave);
-  document.addEventListener("pointerleave", leave);
-  document.addEventListener("visibilitychange", refresh);
-  motion.addEventListener("change", refresh);
 
   return {
-    update(zone: string, freeze: boolean) {
-      if (zone !== section) {
-        section = zone;
-        prey = undefined;
-        turn = -0.27;
-        time = huntUntil = biteUntil = cooldown = trail = 0;
-        pursuitX = pursuitY = trackingX = trackingY = 0;
-        fish.forEach((f) => (f.dx = f.dy = f.vx = f.vy = f.fleeUntil = 0));
-      }
-      paused = freeze;
-      refresh();
-    },
+    draw,
+    scroll,
+    leave,
+    move,
+    down,
+    up,
     dispose() {
-      renderer.setAnimationLoop(null);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", scroll);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerdown", down);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("blur", leave);
-      document.removeEventListener("pointerleave", leave);
-      document.removeEventListener("visibilitychange", refresh);
-      motion.removeEventListener("change", refresh);
-      glow.material.map?.dispose();
-      glow.material.dispose();
+      parent.remove(scene);
+      if (angler) {
+        angler.glow.material.map?.dispose();
+        angler.glow.material.dispose();
+        angler.geometry.dispose();
+        angler.jaw.geometry.dispose();
+        angler.material.dispose();
+      }
       school.dispose();
-      scene.traverse((node) => {
-        if (node instanceof THREE.Mesh) {
-          node.geometry.dispose();
-          node.material.dispose();
-        }
-      });
-      renderer.dispose();
+      school.material.dispose();
+      sharks.forEach((body) => body.material.dispose());
+      bubbles.forEach(({ mesh }) => mesh.material.dispose());
     },
   };
 }

@@ -128,6 +128,7 @@ function sculpt() {
 
 export function reefShark() {
   const { body, fin, stroke, eye, oval, finish } = sculpt();
+  const lower = sculpt();
   const blue = 0x487d9d;
   const slate = 0x24547b;
   const silver = 0xa0c6c9;
@@ -143,9 +144,10 @@ export function reefShark() {
       [12, 0.4, 8.35, 7.2],
       [19, 0.25, 8.1, 7.45],
       [26, 0, 7.35, 7.1],
-      [32, -0.1, 6.4, 6.6],
-      [38, -0.3, 5.1, 5.75],
-      [42, -0.4, 3.85, 4.9],
+      [30, -0.1, 6.7, 6.8],
+      [34, 0.75, 5.1, 6.3],
+      [38, 0.85, 3.95, 5.75],
+      [42, 0.2, 3.25, 4.9],
       [46, -0.4, 2.4, 3.6],
       [49, -0.55, 1.05, 1.8],
       [50, -0.6, 0, 0],
@@ -190,6 +192,19 @@ export function reefShark() {
     [-45.8, 16, 0, 1.9, 0.25, ink],
     [-50, 19.5, 0, 0, 0, ink],
   ]);
+  // Overlap the cheek at the hinge so the jaw stays attached as it drops.
+  lower.body(
+    [
+      [27, -4, 0, 0],
+      [31, -4.1, 2.6, 5.5],
+      [35, -3.7, 2.3, 5.1],
+      [40, -3.35, 1.65, 4],
+      [44, -3, 1, 2],
+      [45, -2.8, 0, 0],
+    ],
+    ({ y }) => (y > -2.95 ? 0x451c2b : 0xd2dfce)
+  );
+  lower.oval([37, -2.5, 0], [7, 1.15, 4.3], 0x451c2b);
   for (const s of [-1, 1]) {
     fin([
       [18, -2, s * 5.1, 6, 1.4, slate],
@@ -218,18 +233,31 @@ export function reefShark() {
     }
     eye(37.6, 0.8, 5.68, 1.03, s);
     oval([45.4, -1.05, s * 3.73], [0.6, 0.22, 0.17], ink);
-    stroke(
+    for (let i = 0; i < 5; i++) {
+      const x = 35 + i * 2;
+      const z = s * (3.7 - i * 0.42);
+      lower.fin([
+        [x, -2.9, z, 0.8, 0.36, pearl],
+        [x - 0.35, -1.1, z, 0, 0, pearl],
+      ]);
+    }
+    lower.stroke(
       [
-        [34, -3.1, s * 5.45],
-        [38, -3.2, s * 4.8],
-        [42, -3.35, s * 3.18],
-        [45, -3.1, 0],
+        [32, -3.25, s * 5.45],
+        [36, -3, s * 4.95],
+        [40, -2.95, s * 4],
+        [45, -2.8, 0],
       ],
       0.22,
       ink
     );
   }
-  return finish();
+  const hinge = new THREE.Vector3(31, -3, 0);
+  return {
+    head: finish(),
+    jaw: lower.finish().translate(-hinge.x, -hinge.y, 0),
+    hinge,
+  };
 }
 
 export function reefFish() {
