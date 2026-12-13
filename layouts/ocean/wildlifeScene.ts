@@ -175,7 +175,14 @@ function createHabitat(
   school.material.uniforms.light.value = 1 - 0.76 * depth;
   school.frustumCulled = false;
   school.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  const color = new THREE.Color();
+  let population = 0;
+  const colors = [0xffefae, 0xff9274].map((hex) => {
+    const color = new THREE.Color(hex);
+    color.g *= 1 + (1 - shallow) * 0.7;
+    color.b += (1 - shallow) * 2;
+    return color;
+  });
+  const slots = new Int8Array(fish.length).fill(-1);
   const transform = new THREE.Object3D();
   scene.add(...sharks, school);
 
@@ -302,7 +309,7 @@ function createHabitat(
   function nearest() {
     let best: typeof prey;
     let distance = Infinity;
-    for (let i = 0; i < school.count; i++) {
+    for (let i = 0; i < population; i++) {
       const f = fish[i];
       const d = Math.hypot(f.x - hunter.position.x, f.y - hunter.position.y);
       if (d < distance && f.x > 0 && f.x < width) {
@@ -325,7 +332,7 @@ function createHabitat(
     if (Math.hypot(x - tap.x, y - tap.y) > 9 || !openWater(event)) return;
     burst(x, y, 1, true);
     let dart = false;
-    for (let i = 0; i < school.count; i++) {
+    for (let i = 0; i < population; i++) {
       const f = fish[i];
       if (Math.hypot(f.x - x, f.y - y) < 58) {
         f.vx = (f.x >= x ? 1 : -1) * 225;
@@ -437,7 +444,8 @@ function createHabitat(
 
   function swimSchool(dt: number, members: number) {
     const spacing = Math.min(width / 36, height / 19, 43);
-    for (let i = 0; i < school.count; i++) {
+    let visible = 0;
+    for (let i = 0; i < population; i++) {
       const f = fish[i];
       const group = Math.floor(i / members);
       const t = time * 0.32 + group * 2.45 + 0.62 + sin(f.seed) * 0.1;
@@ -484,20 +492,28 @@ function createHabitat(
       f.yaw = dt ? damp(f.yaw, yaw, 5, dt) : yaw;
       f.x = nextX;
       f.y = nextY;
+      // Keep simulating offscreen fish for hunts, but skip their matrix work.
+      // A 32px margin covers the largest fish through every swim pose.
+      const screenY = scene.position.y + f.y;
+      if (screenY < -32 || screenY > viewportHeight + 32) continue;
+      // Pack the visible instances together without changing their colors.
+      const tint = i % 3 ? 0 : 1;
+      if (slots[visible] !== tint) {
+        slots[visible] = tint;
+        school.setColorAt(visible, colors[tint]);
+        if (school.instanceColor) school.instanceColor.needsUpdate = true;
+      }
       transform.position.set(f.x, f.y, i % 3 === 0 ? 370 + i : 60 + i);
       transform.rotation.set(0, f.yaw, 0.13 * sin(time + f.seed), "YXZ");
       transform.scale.setScalar(
         (0.34 + 0.07 * cos(f.seed)) * clamp(spacing / 32, 0.61, 1.27)
       );
       transform.updateMatrix();
-      school.setMatrixAt(i, transform.matrix);
-      color.setHex(i % 3 ? 0xffefae : 0xff9274);
-      color.g *= 1 + (1 - shallow) * 0.7;
-      color.b += (1 - shallow) * 2;
-      school.setColorAt(i, color);
+      school.setMatrixAt(visible++, transform.matrix);
     }
-    school.instanceMatrix.needsUpdate = true;
-    if (school.instanceColor) school.instanceColor.needsUpdate = true;
+    school.count = visible;
+    school.visible = visible > 0;
+    if (visible) school.instanceMatrix.needsUpdate = true;
     school.material.uniforms.phase.value = time * 8;
   }
 
@@ -568,8 +584,8 @@ function createHabitat(
     }
     paused = !dt;
     const members = small ? 5 : 8;
-    school.count = schools * members;
-    if (prey && fish.indexOf(prey) >= school.count) prey = undefined;
+    population = schools * members;
+    if (prey && fish.indexOf(prey) >= population) prey = undefined;
     time += dt;
     swimSharks(dt);
     swimSchool(dt, members);

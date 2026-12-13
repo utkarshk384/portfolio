@@ -10,8 +10,10 @@ import { createReef } from "./reef";
 
 type OceanProps = { paused: boolean };
 
-function Ocean({ paused }: OceanProps) {
-  const { scene, camera, invalidate, size } = useThree();
+type SceneProps = OceanProps & { mobile: boolean };
+
+function Ocean({ paused, mobile }: SceneProps) {
+  const { scene, invalidate, size } = useThree();
   const dark = useThemeStore((state) => state.isDark);
   const animals = useRef<ReturnType<typeof createWildlife>>();
   const reef = useRef<ReturnType<typeof createReef>>();
@@ -27,21 +29,20 @@ function Ocean({ paused }: OceanProps) {
     observer.observe(home);
     observer.observe(document.body);
     const life = (animals.current = createWildlife(scene, invalidate));
-    const landscape = (reef.current = createReef(scene));
+    const landscape = (reef.current = createReef(scene, mobile));
     update();
     return () => {
       observer.disconnect();
       life.dispose();
       landscape.dispose();
     };
-  }, [scene, invalidate]);
+  }, [scene, invalidate, mobile]);
 
-  useEffect(() => {
+  useEffect(() => invalidate(), [size, paused, dark, invalidate]);
+
+  useFrame(({ camera, size }, delta) => {
+    // Keep projection and scene coordinates in sync even on the first resized frame.
     camera.position.set(size.width / 2, size.height / 2, 1000);
-    invalidate();
-  }, [camera, size, paused, dark, invalidate]);
-
-  useFrame((_, delta) => {
     const y = window.scrollY - surface.current;
     const depth = Math.max(
       0,
@@ -57,7 +58,7 @@ function Ocean({ paused }: OceanProps) {
   return (
     <>
       <Coast paused={paused} surface={surface} />
-      <Surf paused={paused} surface={surface} />
+      <Surf mobile={mobile} paused={paused} surface={surface} />
     </>
   );
 }
@@ -77,27 +78,39 @@ export class Wildlife extends Component<OceanProps> {
 }
 
 function Renderer(props: OceanProps) {
-  const [supported, setSupported] = useState(false);
+  const [mobile, setMobile] = useState<boolean>();
   useEffect(() => {
     const probe = document.createElement("canvas").getContext("webgl2");
-    setSupported(!!probe);
+    if (probe) setMobile(window.matchMedia("(pointer: coarse)").matches);
     probe?.getExtension("WEBGL_lose_context")?.loseContext();
   }, []);
-  if (!supported) return null;
+  if (mobile === undefined) return null;
+  // Use the large viewport throughout a toolbar animation. With inset: 0
+  // Safari resizes the drawing buffer and repositions every reef shelf.
+  const height = CSS.supports("height", "100lvh") ? "100lvh" : "100vh";
   return (
     <div
       aria-hidden="true"
-      style={{ position: "fixed", inset: 0, zIndex: 1, pointerEvents: "none" }}
+      style={{
+        position: "fixed",
+        left: 0,
+        top: 0,
+        width: "100%",
+        height,
+        zIndex: 1,
+        pointerEvents: "none",
+      }}
     >
       <Canvas
         orthographic
         flat
         frameloop="demand"
-        gl={{ antialias: true }}
-        dpr={[1, 2]}
+        resize={{ scroll: false }}
+        gl={{ antialias: !mobile }}
+        dpr={[1, mobile ? 1.5 : 2]}
         camera={{ near: 1, far: 2000, position: [0, 0, 1000] }}
       >
-        <Ocean {...props} />
+        <Ocean {...props} mobile={mobile} />
       </Canvas>
     </div>
   );

@@ -116,9 +116,11 @@ const fragmentShader = `
 `;
 
 export function Surf({
+  mobile,
   paused,
   surface,
 }: {
+  mobile: boolean;
   paused: boolean;
   surface: RefObject<number>;
 }) {
@@ -145,7 +147,7 @@ export function Surf({
   });
   return (
     <mesh ref={mesh} frustumCulled={false} renderOrder={5}>
-      <planeGeometry args={[1, 1, 240, 144]} />
+      <planeGeometry args={mobile ? [1, 1, 120, 88] : [1, 1, 240, 144]} />
       <shaderMaterial
         transparent
         side={BackSide}

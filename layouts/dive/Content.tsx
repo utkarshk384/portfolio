@@ -286,7 +286,11 @@ function ScrollGallery({ id, paused, slides }: GalleryProps) {
     function measure() {
       // When the full stage cannot fit, leave the selection buttons in
       // control and allow the document to scroll through the whole preview.
-      const top = parseFloat(getComputedStyle(section).paddingTop);
+      const style = getComputedStyle(section);
+      const top = parseFloat(style.paddingTop);
+      // The zone's 100svh is stable while mobile browser controls slide
+      // in and out. Switching modes mid-scroll changes the habitat height.
+      const availableHeight = parseFloat(style.minHeight) || window.innerHeight;
       // The gap after each card separates slides. It can extend below
       // the viewport as long as the links and project list both fit.
       const gap = parseFloat(getComputedStyle(cards[0]).paddingBottom);
@@ -297,7 +301,7 @@ function ScrollGallery({ id, paused, slides }: GalleryProps) {
           list.getBoundingClientRect().bottom,
           preview.current!.getBoundingClientRect().bottom - gap
         ) - stageTop;
-      if (contentHeight + top > window.innerHeight) {
+      if (contentHeight + top > availableHeight) {
         if (trigger.current) unpin();
         return;
       }

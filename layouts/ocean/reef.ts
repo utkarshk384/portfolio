@@ -2,7 +2,7 @@ import * as T from "three";
 
 // All layers use CSS pixel coordinates. The camera looks down -Z, so a
 // pass through the reef is depth tested against the same rocks as the fish.
-export function createReef(scene: T.Scene) {
+export function createReef(scene: T.Scene, mobile: boolean) {
   const root = new T.Group();
   scene.add(root);
   let seed = 73;
@@ -78,7 +78,8 @@ export function createReef(scene: T.Scene) {
   }
   shape.computeVertexNormals();
   const basalt = new T.MeshLambertMaterial({});
-  const branch = new T.CylinderGeometry(0.66, 1, 1, 6);
+  // The branches overlap at the joints and are viewed side-on.
+  const branch = new T.CylinderGeometry(0.66, 1, 1, mobile ? 4 : 6, 1, mobile);
   const enamel = new T.MeshLambertMaterial({});
   const pen = new T.Object3D();
   const tint = new T.Color();
