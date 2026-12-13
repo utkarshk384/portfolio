@@ -2,6 +2,7 @@ import { useState, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { BackSide, type Mesh } from "three";
 import { useThemeStore } from "@/src/stores";
+import { viewHeight } from "./viewport";
 
 // A projected grid keeps most of the vertices near the viewer. The simulated
 // surface uses metres and seconds, then projects into the reef's pixel camera.
@@ -133,10 +134,11 @@ export function Surf({
   }));
   useFrame(({ size }, delta) => {
     if (!mesh.current) return;
-    const height = surface.current || size.height;
+    const view = viewHeight(size.height);
+    const height = surface.current || view;
     mesh.current.visible = window.scrollY < height * 1.14;
     if (!mesh.current.visible) return;
-    mesh.current.position.set(0, size.height + window.scrollY, 840);
+    mesh.current.position.set(0, view + window.scrollY, 840);
     mesh.current.scale.set(size.width, height, 1);
     uniforms.aspect.value = size.width / height;
     const dt = Math.min(0.06, delta);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { TextureLoader, type Mesh, type Texture } from "three";
 import { useThemeStore } from "@/src/stores";
+import { viewHeight } from "./viewport";
 
 // Both paintings share a horizon and skyline. Sample the paintings at
 // different depths, keeping the shoreline fixed against the wave mesh.
@@ -110,7 +111,8 @@ function Painting({
   }, []);
   useFrame(({ size }, delta) => {
     if (!sky.current) return;
-    const h = surface.current || size.height,
+    const view = viewHeight(size.height);
+    const h = surface.current || view,
       w = size.width;
     const travel = window.scrollY / h;
     sky.current.visible = travel < 0.85;
@@ -125,7 +127,7 @@ function Painting({
     uniforms.aspect.value = w / h;
     uniforms.travel.value = paused ? 0 : travel;
     sky.current.scale.set(w, 0.75 * h, 1);
-    sky.current.position.set(w / 2, size.height + window.scrollY - 0.375 * h, 405);
+    sky.current.position.set(w / 2, view + window.scrollY - 0.375 * h, 405);
   });
   return (
     <mesh ref={sky}>

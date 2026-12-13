@@ -1,5 +1,7 @@
 import * as T from "three";
 
+import { overscan } from "./viewport";
+
 // All layers use CSS pixel coordinates. The camera looks down -Z, so a
 // pass through the reef is depth tested against the same rocks as the fish.
 export function createReef(scene: T.Scene, mobile: boolean) {
@@ -209,7 +211,8 @@ export function createReef(scene: T.Scene, mobile: boolean) {
       uniforms.day.value =
         document.documentElement.dataset.theme === "light" ? 1 : 0;
       uniforms.scroll.value = offsetY / h;
-      water.scale.set(w, h, 1);
+      // Cover the overscan bands above and below the viewport.
+      water.scale.set(w, h + 2 * overscan, 1);
       water.position.set(w / 2, h / 2, -900);
       light.intensity = 2.5 - depth * 1.8;
       for (const { group, sign, near, index } of shelves) {

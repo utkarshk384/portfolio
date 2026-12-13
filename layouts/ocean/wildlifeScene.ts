@@ -6,6 +6,7 @@ import {
   reefShark,
   swimMaterial,
 } from "./wildlifeModels";
+import { overscan } from "./viewport";
 
 const { clamp, damp } = THREE.MathUtils;
 const { sin, cos, PI } = Math;
@@ -495,7 +496,8 @@ function createHabitat(
       // Keep simulating offscreen fish for hunts, but skip their matrix work.
       // A 32px margin covers the largest fish through every swim pose.
       const screenY = scene.position.y + f.y;
-      if (screenY < -32 || screenY > viewportHeight + 32) continue;
+      const margin = 32 + overscan;
+      if (screenY < -margin || screenY > viewportHeight + margin) continue;
       // Pack the visible instances together without changing their colors.
       const tint = i % 3 ? 0 : 1;
       if (slots[visible] !== tint) {
@@ -570,7 +572,8 @@ function createHabitat(
     // Scroll distance never drives a swim phase, heading, size or population.
     const rect = element.getBoundingClientRect();
     scene.position.y = h - rect.bottom;
-    scene.visible = rect.bottom > -80 && rect.top < h + 80;
+    const margin = 80 + overscan;
+    scene.visible = rect.bottom > -margin && rect.top < h + margin;
     if (!scene.visible) return;
     if (width !== w || height !== rect.height || viewportHeight !== h) scroll();
     width = w;
