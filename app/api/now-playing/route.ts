@@ -25,12 +25,9 @@ let playback: { result: Promise<NowPlaying>; expiresAt: number } | undefined;
 async function getToken() {
   if (token && token.expiresAt > Date.now()) return token.value;
 
-  const env = process.env;
-  const id = env.SPOTIFY_CLIENT_ID || env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
-  const secret =
-    env.SPOTIFY_CLIENT_SECRET || env.NEXT_PUBLIC_SPOTIFY_CLIENT_SECRET;
-  const refresh =
-    env.SPOTIFY_REFRESH_TOKEN || env.NEXT_PUBLIC_SPOTIFY_REFRESH_TOKEN;
+  const id = process.env.SPOTIFY_CLIENT_ID;
+  const secret = process.env.SPOTIFY_CLIENT_SECRET;
+  const refresh = process.env.SPOTIFY_REFRESH_TOKEN;
   if (!id || !secret || !refresh) return;
 
   const response = await fetch("https://accounts.spotify.com/api/token", {

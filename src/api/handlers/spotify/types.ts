@@ -1,18 +1,16 @@
-import { Actions, Context, Item } from "./helperTypes";
-
 export type SpotifyTokenResponse = {
   access_token: string;
-  token_type: "Bearer";
   expires_in: number;
-  scope: string;
 };
 
-export interface SpotifyNowPlayingResponse {
-  timestamp: number;
-  context: Context;
-  progress_ms: number;
-  item: Item;
-  currently_playing_type: string;
-  actions: Actions;
+export type SpotifyNowPlayingResponse = {
   is_playing: boolean;
-}
+  item: {
+    type: string;
+    is_local: boolean;
+    id: string;
+    name: string;
+    artists: { name: string }[];
+    album?: { images?: { url: string }[] };
+  } | null;
+};
