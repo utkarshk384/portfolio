@@ -1,28 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, useState } from "react";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/dist/ScrollTrigger";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  CloudIcon,
-  CodeBracketIcon,
-  CpuChipIcon,
-  MinusIcon,
   PlusIcon,
-  Square3Stack3DIcon,
-  WindowIcon,
 } from "@heroicons/react/24/outline";
 
-import { TechIcon } from "@/components/Icons/technology";
-import type { TechIconType } from "@/components/Icons/technology";
-import { data } from "@/src/data";
+import { technologyIcons } from "@/src/technologies";
+import type { Technology } from "@/src/technologies";
+import type { Portfolio } from "@/src/data";
 import { Marker } from "./Marker";
 import styles from "./content.module.css";
 
-const labels: Partial<Record<TechIconType, string>> = {
+const labels: Partial<Record<Technology, string>> = {
+  "Fast API": "FastAPI",
+  "Github Action": "GitHub Actions",
+  Langgraph: "LangGraph",
   CPP: "C++",
   Javascript: "JavaScript",
   Mysql: "MySQL",
@@ -31,132 +30,93 @@ const labels: Partial<Record<TechIconType, string>> = {
   Typescript: "TypeScript",
 };
 
-function Stack({ items }: { items: TechIconType[] }) {
+function Stack({ items }: { items: Technology[] }) {
   return (
     <ul className={styles.stack} aria-label="Technologies">
       {items.map((item) => (
-        <li key={item}>{labels[item] ?? item}</li>
+        <li key={item}>
+          <Image
+            src={`/technologies/${technologyIcons[item]}`}
+            width={28}
+            height={28}
+            alt=""
+          />
+          {labels[item] ?? item}
+        </li>
       ))}
     </ul>
   );
 }
 
-export function About() {
+type SectionProps = { data: Portfolio };
+
+export function About({ data }: SectionProps) {
   return (
     <div className={styles.about}>
-      <h3>I’m Utkarsh, a full-stack developer from Bhutan.</h3>
-      <p>
-        In 2013, I pressed <kbd>F12</kbd> on a gaming website and started
-        changing the HTML. That’s how I got into programming.
-      </p>
-      <p>Outside of work, I’m usually playing games or listening to music.</p>
-      <details className={styles.inspect}>
-        <summary className={styles.action}>
-          Inspect this scene <ArrowUpRightIcon aria-hidden="true" />
-        </summary>
-        <dl>
-          <dt>
-            <Square3Stack3DIcon aria-hidden="true" />
-            Artwork
-          </dt>
-          <dd>The painted reef sits behind the text and controls.</dd>
-          <dt>
-            <CodeBracketIcon aria-hidden="true" />
-            HTML
-          </dt>
-          <dd>This inspector uses the browser’s built-in details element.</dd>
-          <dt>
-            <WindowIcon aria-hidden="true" />
-            CSS
-          </dt>
-          <dd>On narrow screens, the work previews move below their titles.</dd>
-        </dl>
-      </details>
+      <h3>{data.about.intro}</h3>
+      {data.about.paragraphs.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
     </div>
   );
 }
 
-// Closing an earlier inline panel can move the newly selected row offscreen.
-function keepRowVisible(button: HTMLButtonElement) {
-  requestAnimationFrame(() => {
-    if (button.getBoundingClientRect().top < 0) {
-      button.scrollIntoView({ block: "start" });
-    }
-  });
-}
+type SlideProps = SectionProps & { paused: boolean };
 
-export function Experience() {
-  const [selected, setSelected] = useState<number | null>(0);
-
+export function Experience({ data, paused }: SlideProps) {
   return (
-    <div className={styles.experience}>
-      {data.experience.map((job, index) => {
-        const open = selected === index;
-        const id = `role-details-${index}`;
-        const ToggleIcon = open ? MinusIcon : PlusIcon;
-        return (
-          <Fragment key={job.companyName}>
-            <div className={styles.job}>
-              <div className={styles.role}>
-                <Marker depth={125 + index * 100} active={open} />
-                <h3>
-                  <Image src={job.logoUrl} width={44} height={44} alt="" />
-                  {job.companyName}
-                </h3>
-                <p>{job.position.replace("DevOPS", "DevOps")}</p>
-              </div>
+    <ScrollGallery
+      id="experience"
+      paused={paused}
+      slides={data.experience.map((job) => ({
+        title: job.companyName,
+        logo: job.logoUrl,
+        content: (
+          <div className={styles.work}>
+            <header>
+              <h3>{job.position.replace("DevOPS", "DevOps")}</h3>
               <p>
                 {job.duration
                   .replace(" - ", " – ")
                   .replace("Current", "Present")}
               </p>
-              <button
-                type="button"
-                className={styles.action}
-                aria-expanded={open}
-                aria-controls={id}
-                onClick={(event) => {
-                  setSelected(open ? null : index);
-                  if (!open) keepRowVisible(event.currentTarget);
-                }}
-              >
-                {open ? "Hide details" : "Explore my work"}
-                <span className="sr-only"> at {job.companyName}</span>
-                <ToggleIcon aria-hidden="true" />
-              </button>
-            </div>
-            <div id={id} className={styles.work} hidden={!open}>
-              <h3>My work at {job.companyName}</h3>
-              <dl>
-                {job.highlights.map(([title, description]) => (
-                  <Fragment key={title}>
-                    <dt>{title}</dt>
-                    <dd>{description}</dd>
-                  </Fragment>
-                ))}
-              </dl>
-              <Stack items={job.technologies} />
-            </div>
-          </Fragment>
-        );
-      })}
-    </div>
+            </header>
+            <dl>
+              {job.highlights.map(([title, description]) => (
+                <Fragment key={title}>
+                  <dt>{title}</dt>
+                  <dd>{description}</dd>
+                </Fragment>
+              ))}
+            </dl>
+            <Stack items={job.technologies} />
+          </div>
+        ),
+      }))}
+    />
   );
 }
 
-type Project = (typeof data.projects)[number];
+type Project = Portfolio["projects"][number];
 
-const projectSummaries: Record<string, string> = {
-  "Ideal Travel Creations":
-    "A travel guide to Bhutan with destinations and trip ideas.",
-  "Moss Tech": "Courses and articles on DevOps and data science.",
-};
+// Use one source for both layers. Only the tinted copy fades, so the
+// original colors show through from the first frame of the transition.
+function TintedImage(props: React.ComponentProps<typeof Image>) {
+  return (
+    <>
+      <Image {...props} alt={props.alt} />
+      <span className={styles.tint} aria-hidden="true">
+        <Image {...props} alt="" />
+      </span>
+    </>
+  );
+}
 
 function ProjectPreview({ project }: { project: Project }) {
   const [slide, setSlide] = useState(0);
   const count = project.images.length;
   const view = project.images[slide]
-    .split("/")
+    ?.split("/")
     .pop()
     ?.replace(".webp", "")
     .replace(/-/g, " ");
@@ -168,39 +128,41 @@ function ProjectPreview({ project }: { project: Project }) {
 
   return (
     <>
-      <div className={styles.gallery}>
-        <div className={styles.screenshot}>
-          <Image
-            fill
-            sizes="(min-width: 960px) 48vw, 90vw"
-            src={project.images[slide]}
-            alt={`${project.title} ${view} screenshot`}
-          />
-        </div>
-        {count > 1 && (
-          <div className={styles.controls}>
-            <button
-              type="button"
-              aria-label="Previous screenshot"
-              onClick={() => setSlide((slide + count - 1) % count)}
-            >
-              <ChevronLeftIcon aria-hidden="true" />
-            </button>
-            <span aria-live="polite">
-              {slide + 1} / {count}
-            </span>
-            <button
-              type="button"
-              aria-label="Next screenshot"
-              onClick={() => setSlide((slide + 1) % count)}
-            >
-              <ChevronRightIcon aria-hidden="true" />
-            </button>
+      {count > 0 && (
+        <div className={styles.gallery}>
+          <div className={styles.screenshot}>
+            <TintedImage
+              fill
+              sizes="(min-width: 960px) 48vw, 90vw"
+              src={project.images[slide]}
+              alt={`${project.title} ${view} screenshot`}
+            />
           </div>
-        )}
-      </div>
+          {count > 1 && (
+            <div className={styles.controls}>
+              <button
+                type="button"
+                aria-label="Previous screenshot"
+                onClick={() => setSlide((slide + count - 1) % count)}
+              >
+                <ChevronLeftIcon aria-hidden="true" />
+              </button>
+              <span aria-live="polite">
+                {slide + 1} / {count}
+              </span>
+              <button
+                type="button"
+                aria-label="Next screenshot"
+                onClick={() => setSlide((slide + 1) % count)}
+              >
+                <ChevronRightIcon aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       <h3>{project.title}</h3>
-      <p>{projectSummaries[project.title] ?? project.description.join(". ")}</p>
+      <p>{project.summary}</p>
       <Stack items={project.technologies} />
       <div className={styles.links}>
         {links.map(
@@ -227,102 +189,315 @@ function ProjectPreview({ project }: { project: Project }) {
   );
 }
 
-export function Projects() {
+export function Projects({ data, paused }: SlideProps) {
+  return (
+    <ScrollGallery
+      id="projects"
+      paused={paused}
+      slides={data.projects.map((project) => ({
+        title: project.title,
+        content: <ProjectPreview project={project} />,
+      }))}
+    />
+  );
+}
+
+type GalleryProps = {
+  id: "projects" | "experience";
+  paused: boolean;
+  slides: { title: string; logo?: string; content: React.ReactNode }[];
+};
+
+function ScrollGallery({ id, paused, slides }: GalleryProps) {
+  const roles = id === "experience";
+  const previewId = id + "-preview";
   const [selected, setSelected] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<ScrollTrigger>();
+  const preview = useRef<HTMLDivElement>(null);
+  const last = slides.length - 1;
+
+  useEffect(() => {
+    if (last < 1 || paused || !root.current || !preview.current) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const section = root.current.closest("section")!;
+    const stage = root.current.parentElement!;
+    const runway = section.querySelector<HTMLElement>("[data-runway]")!;
+    const cards = Array.from(preview.current.children) as HTMLElement[];
+
+    function sync({ progress }: ScrollTrigger) {
+      const position = progress * last;
+      setSelected(Math.round(position));
+      cards.forEach((card, index) => {
+        // Leave a reading pause at each end of the slide.
+        const delta = index - position;
+        const offset = gsap.utils.clamp(0, 1, (Math.abs(delta) - 0.1) / 0.8);
+        card.style.visibility = offset >= 1 ? "hidden" : "visible";
+        card.style.transform = `translateY(${
+          Math.sign(delta) * offset * 100
+        }%)`;
+      });
+    }
+
+    // Adding or removing a runway changes every later section's position.
+    // Anchor readers below it to the section end, and readers in the sticky
+    // stage to the selected slide. This also covers initial hash navigation.
+    function setPinned(pinned: boolean) {
+      const before = section.getBoundingClientRect();
+      const scroll = window.scrollY;
+      const travel = runway.offsetHeight;
+      if (pinned) section.dataset.pinned = "true";
+      else delete section.dataset.pinned;
+
+      const scan = window.innerHeight * 0.35;
+      let top = scroll;
+      if (before.bottom <= scan) {
+        top += section.getBoundingClientRect().height - before.height;
+      } else if (before.top <= scan) {
+        if (pinned) {
+          const index = cards.findIndex(
+            (card) => card.getAttribute("aria-hidden") === "false"
+          );
+          // Keep any distance already scrolled past the final slide.
+          if (index === last && before.top < 0) top += runway.offsetHeight;
+          else if (index > 0 || before.top < 0) {
+            top += before.top + (runway.offsetHeight * index) / last;
+          }
+        } else {
+          top -= gsap.utils.clamp(0, travel, -before.top);
+        }
+      }
+      if (top !== scroll) {
+        window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
+      }
+    }
+
+    function unpin() {
+      if (!trigger.current) return;
+      trigger.current.kill();
+      trigger.current = undefined;
+      setPinned(false);
+      cards.forEach((card) => {
+        card.style.removeProperty("visibility");
+        card.style.removeProperty("transform");
+      });
+    }
+
+    function measure() {
+      // When the full stage cannot fit, leave the selection buttons in
+      // control and allow the document to scroll through the whole preview.
+      const top = parseFloat(getComputedStyle(section).paddingTop);
+      // The gap after each card separates slides. It can extend below
+      // the viewport as long as the links and project list both fit.
+      const gap = parseFloat(getComputedStyle(cards[0]).paddingBottom);
+      const list = stage.querySelector<HTMLElement>(`.${styles.projectList}`)!;
+      const stageTop = stage.getBoundingClientRect().top;
+      const contentHeight =
+        Math.max(
+          list.getBoundingClientRect().bottom,
+          preview.current!.getBoundingClientRect().bottom - gap
+        ) - stageTop;
+      if (contentHeight + top > window.innerHeight) {
+        if (trigger.current) unpin();
+        return;
+      }
+      if (trigger.current) return trigger.current.refresh();
+      setPinned(true);
+      trigger.current = ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: () => "+=" + runway.offsetHeight,
+        onUpdate: sync,
+        onRefresh: sync,
+      });
+      sync(trigger.current);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    // Pinning an earlier section moves the trigger without resizing the stage.
+    const experience = document.getElementById("experience");
+    if (experience && !roles) observer.observe(experience);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      unpin();
+    };
+  }, [last, paused, roles]);
+
+  useEffect(() => {
+    // Both images may be visible mid-slide. Only the active controls
+    // should accept focus, without disabling hover on the other image.
+    preview.current
+      ?.querySelectorAll<HTMLElement>("button, a")
+      .forEach((control) => {
+        control.inert = !!control.closest('[aria-hidden="true"]');
+      });
+  }, [selected]);
 
   return (
-    <div className={styles.projects}>
-      {data.projects.map((project, index) => {
-        const open = selected === index;
-        const id = `project-preview-${index}`;
-        return (
-          <Fragment key={project.title}>
-            <div className={styles.projectRow}>
-              <Marker depth={340 + index * 30} active={open} />
+    <div className={styles[id]} ref={root}>
+      <div className={styles.projectList}>
+        {slides.map((slide, index) => {
+          const open = selected === index;
+          return (
+            <div key={slide.title} className={styles.projectRow}>
+              <Marker
+                slide
+                depth={
+                  roles
+                    ? 125 + Math.round((index * 150) / Math.max(1, last))
+                    : 340 +
+                      Math.round(index * Math.min(30, 140 / Math.max(1, last)))
+                }
+                active={open}
+              />
               <button
                 type="button"
-                aria-expanded={open}
-                aria-controls={id}
-                onClick={(event) => {
-                  setSelected(index);
-                  keepRowVisible(event.currentTarget);
+                aria-pressed={open}
+                aria-controls={previewId}
+                onClick={() => {
+                  const scroll = trigger.current;
+                  if (!scroll) {
+                    setSelected(index);
+                    const box = preview.current?.getBoundingClientRect();
+                    if (box && box.bottom > window.innerHeight) {
+                      preview.current?.scrollIntoView({ block: "start" });
+                    }
+                    return;
+                  }
+                  window.scrollTo({
+                    top:
+                      scroll.start +
+                      ((scroll.end - scroll.start) * index) / last,
+                    behavior: "smooth",
+                  });
                 }}
               >
-                {project.title}
+                {slide.logo && (
+                  <Image src={slide.logo} width={44} height={44} alt="" />
+                )}
+                {slide.title}
                 {open && <ArrowRightIcon aria-hidden="true" />}
               </button>
             </div>
-            <div id={id} className={styles.preview} hidden={!open}>
-              {open && <ProjectPreview project={project} />}
-            </div>
-          </Fragment>
-        );
-      })}
+          );
+        })}
+      </div>
+      <div id={previewId} ref={preview} className={styles.preview}>
+        {slides.map((slide, index) => (
+          <article
+            className={styles.card}
+            key={slide.title}
+            aria-label={slide.title}
+            aria-hidden={selected !== index}
+          >
+            {slide.content}
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
 
-const credentials = [
-  { title: "Solutions Architect", issuer: "AWS", Icon: CloudIcon },
-  { title: "AI Practitioner", issuer: "AWS", Icon: CpuChipIcon },
-];
+const certificateDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
-export function Certifications() {
+function CertificateDate({ date }: { date: string }) {
+  return <time dateTime={date}>{certificateDate.format(new Date(date))}</time>;
+}
+
+export function Certifications({ data }: SectionProps) {
   const [active, setActive] = useState<number | null>(null);
 
   return (
     <div className={styles.certifications}>
       <ul>
-        {credentials.map(({ title, issuer, Icon }, index) => (
-          <li
-            className={styles.credential}
-            key={title}
-            onMouseEnter={() => setActive(index)}
-            onMouseLeave={() => setActive(null)}
-            onFocus={() => setActive(index)}
-            onBlur={() => setActive(null)}
-            tabIndex={0}
-          >
-            <Marker depth={530 + index * 20} active={active === index} />
-            <span className={styles.badge}>
-              <Icon aria-hidden="true" />
-            </span>
-            <h3>{title}</h3>
-            <span>{issuer}</span>
-            <em title="Verification link coming soon" aria-disabled="true">
-              Verify ↗
-            </em>
-          </li>
-        ))}
+        {data.certifications.map(
+          (
+            { title, badge, issuer, issuedAt, expiresAt, verificationUrl },
+            index
+          ) => (
+            <li
+              className={styles.credential}
+              key={title}
+              onMouseEnter={() => setActive(index)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(index)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                  setActive(null);
+              }}
+            >
+              <Marker depth={530 + index * 20} active={active === index} />
+              <span className={styles.badge}>
+                <TintedImage
+                  src={badge}
+                  alt=""
+                  width={500}
+                  height={500}
+                  unoptimized
+                />
+              </span>
+              <div>
+                <h3>{title}</h3>
+                <p className={styles.dates}>
+                  <span>
+                    Issued <CertificateDate date={issuedAt} />
+                  </span>
+                  <span>
+                    {expiresAt ? (
+                      <>
+                        Expires <CertificateDate date={expiresAt} />
+                      </>
+                    ) : (
+                      "Does not expire"
+                    )}
+                  </span>
+                </p>
+              </div>
+              <span>{issuer}</span>
+              {verificationUrl ? (
+                <a
+                  className={styles.action}
+                  href={verificationUrl}
+                  aria-label={`Verify ${title}`}
+                >
+                  Verify ↗
+                </a>
+              ) : (
+                <em>Link coming soon</em>
+              )}
+            </li>
+          )
+        )}
       </ul>
     </div>
   );
 }
 
-const disciplines: Record<string, TechIconType[]> = {
-  Languages: ["Typescript", "Go", "Javascript", "Python", "CPP", "Bash"],
-  Frameworks: ["React", "NextJS", "Django", "Express", "Tailwind", "Strapi"],
-  Infrastructure: [
-    "Docker",
-    "Kubernetes",
-    "Terraform",
-    "AWS",
-    "Azure",
-    "Helm",
-    "Jenkins",
-  ],
-};
-
-function ToolList({ items }: { items: TechIconType[] }) {
+function ToolList({ items }: { items: Technology[] }) {
   return (
     <ul>
       {items.map((item) => {
-        const Icon = TechIcon[item];
+        const icon = technologyIcons[item];
         return (
           <li key={item}>
-            <div aria-hidden="true" data-tool={item}>
-              <Icon width={56} height={56} />
-            </div>
+            {icon && (
+              <div data-tool={item}>
+                <Image
+                  src={`/technologies/${icon}`}
+                  alt=""
+                  width={56}
+                  height={56}
+                />
+              </div>
+            )}
             {labels[item] ?? item}
           </li>
         );
@@ -331,22 +506,24 @@ function ToolList({ items }: { items: TechIconType[] }) {
   );
 }
 
-export function Tools() {
+export function Tools({ data }: SectionProps) {
   return (
     <div className={styles.tools}>
-      {Object.entries(disciplines).map(([name, items]) => (
+      {Object.entries(data.tools).map(([name, items]) => (
         <div key={name} className={styles.group}>
           <h3>{name}</h3>
           <ToolList items={items.slice(0, 4)} />
-          <details>
-            <summary className={styles.action}>
-              <span>Show more</span>
-              <span>Show less</span>
-              <span className="sr-only">{name.toLowerCase()} tools</span>
-              <PlusIcon aria-hidden="true" />
-            </summary>
-            <ToolList items={items.slice(4)} />
-          </details>
+          {items.length > 4 && (
+            <details>
+              <summary className={styles.action}>
+                <span>Show more</span>
+                <span>Show less</span>
+                <span className="sr-only">{name.toLowerCase()} tools</span>
+                <PlusIcon aria-hidden="true" />
+              </summary>
+              <ToolList items={items.slice(4)} />
+            </details>
+          )}
         </div>
       ))}
     </div>

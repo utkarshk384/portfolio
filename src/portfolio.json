@@ -1,0 +1,289 @@
+{
+  "navigationText": {
+    "home": [
+      "Utkarsh's",
+      "Portfolio"
+    ],
+    "about": [
+      "About",
+      "Me"
+    ],
+    "experience": [
+      "My",
+      "Experiences"
+    ],
+    "projects": [
+      "My",
+      "Projects"
+    ],
+    "certifications": [
+      "My",
+      "Certifications"
+    ],
+    "tools": [
+      "My",
+      "Tools"
+    ],
+    "footer": [
+      "Contact",
+      "Me"
+    ]
+  },
+  "experience": [
+    {
+      "companyName": "Dotcom Team",
+      "position": "DevOPS Engineer II",
+      "duration": "March 2024 - Current",
+      "logoUrl": "/experience/dotcom-team.webp",
+      "highlights": [
+        [
+          "Internal",
+          "Built agentic internal tools for the Client."
+        ],
+        [
+          "Certificate Renewal",
+          "Implemented ACME protocol to automate renewal of certificate."
+        ],
+        [
+          "Disaster Recovery",
+          "Architected a complete DR system for multiple services and clients."
+        ]
+      ],
+      "technologies": [
+        "Azure",
+        "Helm",
+        "Kubernetes",
+        "Terraform",
+        "Jenkins",
+        "Python",
+        "Prompt Engineering"
+      ]
+    },
+    {
+      "companyName": "Qwikskills",
+      "position": "Backend Engineer I",
+      "duration": "March 2023 - March 2024",
+      "logoUrl": "/experience/qwikskills.webp",
+      "highlights": [
+        [
+          "Backend Systems",
+          "Worked on writing notification, referral and soft delete systems."
+        ],
+        [
+          "DB Query Optimization",
+          "Implemented database normalization and optimized queries for better performance."
+        ],
+        [
+          "Continuous Integration",
+          "Implemented CI solution by packaging the application using Docker to smoothen the deployment process."
+        ]
+      ],
+      "technologies": [
+        "Express",
+        "Go",
+        "Github Action",
+        "AWS",
+        "Typescript",
+        "Mysql"
+      ]
+    },
+    {
+      "companyName": "Wrky.ai",
+      "position": "Frontend Engineer I",
+      "duration": "July 2022 - March 2023",
+      "logoUrl": "/experience/wrky.png",
+      "highlights": [
+        [
+          "Storybook Components",
+          "Designed production ready UI components using storybook."
+        ],
+        [
+          "Frontend Ownership",
+          "Took UI ownership of two product segments, namely the OKRs and 360 Feedback."
+        ]
+      ],
+      "technologies": [
+        "React",
+        "AWS",
+        "Typescript"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "githubUrl": "https://github.com/utkarshk384/ideal-travel-creations",
+      "title": "Ideal Travel Creations",
+      "projectUrl": "https://idealtravelcreations.utkarshk.dev",
+      "technologies": [
+        "Strapi",
+        "NodeJS",
+        "NextJS",
+        "Mysql",
+        "AWS",
+        "Typescript"
+      ],
+      "images": [
+        "/projects/ideal-travel-creations/home.webp",
+        "/projects/ideal-travel-creations/kingdom-of-bhutan.webp",
+        "/projects/ideal-travel-creations/traveler-testimonial.webp"
+      ],
+      "figmaUrl": "",
+      "summary": "A travel guide to Bhutan with destinations and trip ideas."
+    },
+    {
+      "githubUrl": "",
+      "title": "Moss Tech",
+      "projectUrl": "https://www.moss-tech.com/",
+      "technologies": [
+        "NodeJS",
+        "NextJS",
+        "Mysql",
+        "AWS",
+        "Typescript",
+        "Docker",
+        "Nginx"
+      ],
+      "images": [
+        "/projects/moss-tech/home.webp",
+        "/projects/moss-tech/all-courses.webp",
+        "/projects/moss-tech/aws-fundamentals.webp"
+      ],
+      "figmaUrl": "https://www.figma.com/design/PddCB2SJfoEn6wTPiCKY0W/Coder-s-One-Stop?node-id=0-1&t=u4xTqJlFdcDjLGh5-1",
+      "summary": "Courses and articles on DevOps and data science."
+    },
+    {
+      "githubUrl": "",
+      "title": "Abiozen",
+      "projectUrl": "https://abiozen.com/",
+      "technologies": [
+        "Terraform",
+        "AWS",
+        "Azure",
+        "Nginx"
+      ],
+      "images": [
+        "/projects/abiozen/home.webp"
+      ],
+      "figmaUrl": "",
+      "summary": "Designed the deployment files of the application that included 4 different microservices."
+    },
+    {
+      "githubUrl": "",
+      "title": "Moss Metadata Mapper",
+      "projectUrl": "https://www.moss-ai-mapper.com/",
+      "technologies": [
+        "Langgraph",
+        "Langfuse",
+        "AWS",
+        "React",
+        "Fast API",
+        "Vector Search",
+        "Github Action",
+        "Nginx"
+      ],
+      "images": [
+        "/projects/moss-metadata-mapper/home.webp"
+      ],
+      "figmaUrl": "",
+      "summary": "Worked on an end to end database migration tool that uses deterministic rules to map a source database into a target database. Used LangGraph to create the model and Langfuse for monitoring the application."
+    }
+  ],
+  "profile": {
+    "name": "Utkarsh Kumar",
+    "role": "DevOps & Full-stack Engineer",
+    "greeting": "Hey there 👋",
+    "description": "Explore Utkarsh Kumar's experience, projects and tools on a dive from the ocean surface to 1,000 metres."
+  },
+  "sections": {
+    "home": "Home",
+    "about": "About",
+    "experience": "Experience",
+    "projects": "Projects",
+    "certifications": "Certifications",
+    "tools": "Tools",
+    "footer": "Contact"
+  },
+  "about": {
+    "title": "About me",
+    "intro": "I'm Utkarsh, a Software Engineer from Bhutan.",
+    "paragraphs": [
+      "My interest in softwares start in 2013, I pressed F12 in a game called Uber Strike which ran on browser and allowed me to edit the HTML directly. At that time I didn't know anything about HTML but I was quite fascinatned by the idea of just changing few lines of code in the live page and that somehow altered the website's behavior.",
+      "Unbeknownst to me at that time, that sparked interest in me to go ahead and start doing Lua scripting, jailbrekaing iPhones and working with C++ within Unreal Engine by 2017. That's how I got into programming and the first real taste of what it was. I worked on my first project at the start of 2021 which was a travel website.",
+      "When not working, I'm usually into games, music or gym."
+    ]
+  },
+  "certifications": [
+    {
+      "title": "Solutions Architect - Associate",
+      "badge": "/certifications/solutions-architect-associate.png",
+      "issuer": "AWS",
+      "verificationUrl": "https://www.credly.com/badges/230ae0a7-3073-402b-9aa8-01faefd33bac/public_url",
+      "issuedAt": "2026-11-05",
+      "expiresAt": "2029-11-05"
+    },
+    {
+      "title": "AI Practitioner",
+      "badge": "/certifications/ai-practitioner.png",
+      "issuer": "AWS",
+      "verificationUrl": "https://www.credly.com/badges/95b436ce-704c-4d99-b6ee-3ea67ca7d286/public_url",
+      "issuedAt": "2026-11-11",
+      "expiresAt": "2029-11-11"
+    }
+  ],
+  "tools": {
+    "Languages": [
+      "Typescript",
+      "Go",
+      "Javascript",
+      "Python",
+      "CPP",
+      "Bash"
+    ],
+    "Frameworks": [
+      "React",
+      "NextJS",
+      "Django",
+      "Express",
+      "Tailwind",
+      "Strapi",
+      "NodeJS",
+      "Fast API"
+    ],
+    "Infrastructure": [
+      "Docker",
+      "Kubernetes",
+      "Terraform",
+      "AWS",
+      "Azure",
+      "Helm",
+      "Jenkins",
+      "Github Action",
+      "Nginx",
+      "Mysql"
+    ],
+    "AI & Search": [
+      "Langgraph",
+      "Langfuse",
+      "Vector Search",
+      "Prompt Engineering"
+    ]
+  },
+  "contact": {
+    "title": "Let's talk",
+    "message": "Have a project in mind or a question about my work? I'd love to hear from you.",
+    "links": [
+      {
+        "label": "Email",
+        "url": "mailto:utkarshk384@gmail.com"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/utkarshk384"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/utkarshk384/"
+      }
+    ]
+  }
+}

@@ -14,8 +14,6 @@
 
 .about,
 .tools,
-.job > p,
-.role,
 .projectRow,
 .credential,
 .certifications > p {
@@ -23,8 +21,6 @@
 }
 
 .about h3,
-.job h3,
-.work h3,
 .preview h3,
 .credential h3,
 .group h3 {
@@ -42,13 +38,15 @@
   color: var(--gold);
   text-align: left;
   text-shadow: inherit;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--hover);
   cursor: pointer;
   scroll-margin-top: 22vh;
 }
 
 .action svg,
-.projectRow button svg,
-.inspect dt svg {
+.projectRow button svg {
   width: 1em;
   height: 1em;
   flex-shrink: 0;
@@ -61,20 +59,18 @@
 
 .action:hover,
 .projectRow button:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: currentColor;
 }
 
 .action:focus-visible,
 .projectRow button:focus-visible,
-.credential:focus-visible,
 .controls button:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
 
 .about {
-  max-width: calc(var(--inset) + clamp(32rem, 37vw, 41rem));
+  max-width: 100%;
   font-size: clamp(1.08rem, 1.77vw, 1.78rem);
   line-height: 1.4;
 }
@@ -83,102 +79,87 @@
   font-size: clamp(1.68rem, 3vw, 3.3rem);
 }
 
-.about p,
-.inspect {
-  margin-top: 0.9em;
+.about p {
+  margin-top: 1.5em;
 }
 
 .about kbd {
   font: inherit;
 }
 
-.inspect[open] summary svg {
-  transform: rotate(90deg);
+.work {
+  display: grid;
+  gap: 1.5rem;
 }
 
-.inspect dl {
-  font-size: var(--body-size);
+.work dd + dt {
+  margin-top: 1.5rem;
 }
 
-.inspect dt,
 .work dt {
   color: var(--gold);
   font: italic 600 1.25em / 1.2 Georgia, serif;
-  margin-top: 0.85em;
 }
 
-.inspect dt {
-  display: flex;
-  gap: 0.5em;
-  align-items: center;
-}
-
-.inspect dd,
 .work dd {
   margin-top: 0.15em;
 }
 
-.role,
 .projectRow,
 .credential {
   position: relative;
 }
 
-.job h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
+.experience {
+  --experience-gap: clamp(3rem, 5vw, 4rem);
 }
 
-.job h3 img {
-  width: 1.14em;
-  height: 1.14em;
-  border-radius: 0.17em;
+.experience .projectList {
+  gap: var(--experience-gap);
 }
 
-.role p {
-  margin: 0.2em 0;
-  font: italic 1.32em / 1.24 Georgia, serif;
+.experience .card {
+  padding-bottom: var(--experience-gap);
 }
 
-.job .action {
-  margin-left: var(--inset);
+.projectList {
+  display: grid;
+  gap: 2rem;
 }
 
-.job ~ .job {
-  margin-top: clamp(2rem, 6vw, 7rem);
+.projectRow img {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: contain;
+  border-radius: 0.25em;
 }
 
-.work,
 .preview {
-  margin: 1.25rem 0 0 var(--inset);
-}
-
-.work dl {
-  max-width: 58ch;
-}
-
-.work .stack {
-  margin-top: 1.3em;
+  margin-left: var(--inset);
 }
 
 .stack {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.2em 0;
+  gap: 0.4em 0.9em;
   font-size: 0.94em;
   font-weight: 600;
 }
 
-.stack li:not(:last-child)::after {
-  content: "·";
-  color: var(--gold);
-  margin: 0 0.55em;
+.stack li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
 }
 
-.projectRow {
-  padding-block: clamp(0.4rem, 1.1vw, 1.4rem);
+.stack img {
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  background: #fff6e8;
+  padding: 0.09em;
+  border-radius: 0.24em;
 }
 
 .projectRow button {
@@ -188,13 +169,26 @@
   font-style: normal;
 }
 
-.projectRow button[aria-expanded="true"] {
+.projectRow button[aria-pressed="true"] {
   font-style: italic;
   color: var(--gold);
 }
 
 .preview {
+  display: grid;
+  overflow: clip;
+  scroll-margin-top: calc(var(--head) + 1rem);
   margin-block: 0.55rem 1.5rem;
+}
+
+.card {
+  grid-area: 1 / 1;
+  padding-bottom: 2rem;
+  min-width: 0;
+}
+
+.card[aria-hidden="true"] {
+  visibility: hidden;
 }
 
 .preview h3 {
@@ -215,7 +209,7 @@
 
 .gallery {
   position: relative;
-  perspective: 65rem;
+  pointer-events: auto;
 }
 
 .screenshot {
@@ -228,10 +222,9 @@
 
 .screenshot img {
   object-fit: contain;
-  filter: grayscale(1);
 }
 
-.screenshot::after {
+.tint::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -292,37 +285,72 @@
   font-size: clamp(1.2rem, 2.3vw, 2.38rem);
 }
 
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.25em;
+  margin-top: 0.45em;
+  font-size: clamp(0.875rem, 1.2vw, 1.15rem);
+}
+
 .credential em {
   color: var(--gold);
-  font: italic 1.15em Georgia, serif;
+  font: italic 0.95em Georgia, serif;
 }
 
 .badge {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: clamp(3rem, 6.5vw, 6.8rem);
-  aspect-ratio: 0.9;
+  width: clamp(4rem, 7.5vw, 8rem);
+  aspect-ratio: 253 / 292;
   grid-row: span 3;
-  background: linear-gradient(135deg, #fff7d3, var(--gold), #cd8d36);
-}
-
-.badge,
-.badge::before {
+  isolation: isolate;
+  overflow: hidden;
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
-.badge::before {
+/* AWS publishes these badges on padded 500px square canvases. */
+.badge img {
   position: absolute;
-  inset: 2px;
-  content: "";
-  background: radial-gradient(ellipse at top, #286988, #082440 75%);
+  width: 198%;
+  max-width: none;
+  left: -40%;
+  top: -34%;
 }
 
-.badge svg {
-  position: relative;
-  width: 62%;
-  color: var(--cream);
+.credential:nth-child(2) .badge img {
+  left: -41.5%;
+  top: -33.5%;
+}
+
+.screenshot,
+.badge,
+.credential {
+  pointer-events: auto;
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+  transition: opacity var(--hover);
+}
+
+.tint img {
+  filter: grayscale(1);
+  pointer-events: none !important;
+}
+
+.badge .tint::after {
+  background: #00aff0;
+  opacity: 1;
+}
+
+.gallery:hover .tint,
+.gallery:focus-within .tint,
+.credential:hover .tint,
+.credential:focus-within .tint {
+  opacity: 0;
 }
 
 .tools {
@@ -397,6 +425,15 @@
   border-radius: 50%;
 }
 
+/* Keep the expanded grid height so the depth marks never shift. */
+.group details::details-content {
+  content-visibility: visible;
+}
+
+.group details:not([open])::details-content {
+  visibility: hidden;
+}
+
 .group summary {
   margin-top: 0.7em;
   font-size: 1.08em;
@@ -424,7 +461,7 @@
 
 @media (min-width: 720px) {
   .tools {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2vw;
   }
 
@@ -442,33 +479,32 @@
   .projects {
     display: grid;
     grid-template-columns: minmax(0, 0.79fr) minmax(0, 1fr);
-    grid-template-rows: max-content max-content 1fr;
+    grid-template-rows: auto;
     column-gap: 3vw;
     align-items: start;
+  }
+
+  .projects .preview {
+    margin-top: calc(-0.8 * var(--heading-height));
+    font-size: clamp(1rem, 2.25vh, var(--body-size));
+  }
+
+  .projects .gallery {
+    max-width: 73vh;
   }
 
   .projects {
     grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr);
   }
 
-  .job,
-  .projectRow {
+  .projectList {
     grid-column: 1;
   }
 
-  .work,
   .preview {
     grid-column: 2;
     grid-row: 1 / -1;
-    margin: calc(-1 * var(--heading-height)) 0 0;
-  }
-
-  .work h3 {
-    font-size: clamp(2rem, 3.2vw, 3.65rem);
-  }
-
-  .preview {
-    margin-top: calc(-0.35 * var(--heading-height));
+    margin: calc(-0.35 * var(--heading-height)) 0 0;
   }
 
   .credential {
@@ -478,17 +514,55 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .screenshot,
   .group::before,
   .group::after {
-    transition: transform 300ms ease-out, opacity 300ms ease-out;
-  }
-
-  .gallery:hover .screenshot {
-    transform: rotateX(1deg) rotateY(-2deg);
+    transition: transform var(--hover), opacity var(--hover);
   }
 
   .group:is(:hover, :focus-within)::after {
     transform: translateY(-1.5rem);
+  }
+}
+
+.experience .work h3,
+.experience .work .stack {
+  margin-top: 0;
+}
+
+@media (max-width: 959px) {
+  .experience .work {
+    gap: 1rem;
+  }
+
+  .experience .preview {
+    margin-top: 0.75rem;
+    line-height: 1.36;
+  }
+}
+
+@media (min-width: 1160px) {
+  .group h3 {
+    font-size: min(2.4vw, 2.7rem);
+  }
+
+  .tools {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.group li div {
+  flex-shrink: 0;
+}
+.group li {
+  overflow-wrap: anywhere;
+}
+.group :is([data-tool="Langgraph"], [data-tool="Langfuse"]) img {
+  background: var(--cream);
+  border-radius: 0.25em;
+}
+
+@media (max-width: 719px) {
+  .projects .preview {
+    margin-top: 1rem;
   }
 }

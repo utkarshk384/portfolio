@@ -54,9 +54,14 @@
   color: #c8e4ed;
 }
 
-.row:is(:hover, :focus-visible) strong {
-  text-decoration: underline;
+.row strong {
+  text-decoration: underline transparent;
   text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--hover);
+}
+
+.row:is(:hover, :focus-visible) strong {
+  text-decoration-color: currentColor;
 }
 
 .row:focus-visible {

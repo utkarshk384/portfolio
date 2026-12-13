@@ -1,2 +1,2 @@
 export { useThemeStore } from "./theme";
-export { useNavigationStore, useNavigationDrawer } from "./navigation";
+export { useNavigationStore } from "./navigation";

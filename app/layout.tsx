@@ -5,10 +5,11 @@ import "@fontsource/raleway/latin-800";
 import "./globals.css";
 import { SideEffects } from "./sideeffect";
 
+import { data } from "@/src/data";
+
 export const metadata = {
-  title: "Utkarsh Kumar | DevOps & Full-stack Engineer",
-  description:
-    "Explore Utkarsh Kumar’s experience, projects and tools on a dive from the ocean surface to 1,000 metres.",
+  title: `${data.profile.name} | ${data.profile.role}`,
+  description: data.profile.description,
 };
 
 export default function RootLayout({

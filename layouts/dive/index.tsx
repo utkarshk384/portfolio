@@ -13,9 +13,10 @@ import {
 } from "@heroicons/react/24/solid";
 import { useNavigationStore, useThemeStore } from "@/src/stores";
 import type { Routes } from "@/src/stores/navigation";
-import { data } from "@/src/data";
+import type { Portfolio } from "@/src/data";
 import { About, Experience, Projects, Certifications, Tools } from "./Content";
 import { Listening } from "./Listening";
+import { Horizon } from "./Horizon";
 import styles from "./dive.module.css";
 
 const Wildlife = dynamic(
@@ -23,32 +24,35 @@ const Wildlife = dynamic(
   { ssr: false }
 );
 
-function Contact() {
+function Contact({ data }: { data: Portfolio }) {
   return (
     <>
       <div className={styles.contact}>
         <div>
-          <h2>Let’s talk</h2>
-          <p>
-            Have a project in mind or a question about my work? I’d love to hear
-            from you.
-          </p>
+          <h2>{data.contact.title}</h2>
+          <p>{data.contact.message}</p>
           <div className={styles.social}>
-            <a href="mailto:utkarshk384@gmail.com">
-              Email <ArrowUpRightIcon />
-            </a>
-            <a href="https://github.com/utkarshk384">
-              GitHub <ArrowUpRightIcon />
-            </a>
-            <span aria-disabled="true" title="Profile link coming soon">
-              LinkedIn <ArrowUpRightIcon />
-            </span>
+            {data.contact.links.map(({ label, url }) =>
+              url ? (
+                <a key={label} href={url}>
+                  {label} <ArrowUpRightIcon />
+                </a>
+              ) : (
+                <span
+                  key={label}
+                  aria-disabled="true"
+                  title="Profile link coming soon"
+                >
+                  {label} (coming soon)
+                </span>
+              )
+            )}
           </div>
         </div>
         <Listening />
       </div>
       <div className={styles.end}>
-        <span>Made by Utkarsh Kumar</span>
+        <span>Made by {data.profile.name}</span>
         <a href="#home">
           Return to surface <ArrowUpIcon />
         </a>
@@ -58,58 +62,51 @@ function Contact() {
 }
 
 const zones = [
-  { id: "about", name: "About", start: 0, end: 100, art: "reef", Body: About },
+  { id: "about", start: 0, end: 100, art: "shelf", Body: About },
   {
     id: "experience",
-    name: "Experience",
     start: 100,
     end: 300,
-    art: "canyon",
+    art: "ravine",
     Body: Experience,
   },
   {
     id: "projects",
-    name: "Projects",
     start: 300,
     end: 500,
-    art: "ruins",
+    art: "wreck",
     Body: Projects,
   },
   {
     id: "certifications",
-    name: "Certifications",
     start: 500,
     end: 600,
-    art: "arches",
+    art: "temple",
     Body: Certifications,
   },
   {
     id: "tools",
-    name: "Tools",
     start: 600,
     end: 900,
-    art: "jelly",
+    art: "cavern",
     Body: Tools,
   },
   {
     id: "footer",
-    name: "Contact",
     start: 900,
     end: 1000,
-    art: "floor",
+    art: "trench",
     Body: Contact,
   },
 ] as const;
-type Section = Routes | "footer";
-const links = [
-  { id: "home", name: "Home" },
-  ...zones.filter((z) => z.id !== "footer"),
-];
+const links = [{ id: "home" as const }, ...zones];
 
 function Navigation({
+  data,
   paused,
   toggle,
 }: {
+  data: Portfolio;
   paused: boolean;
   toggle: () => void;
 }) {
@@ -123,7 +120,7 @@ function Navigation({
       className={styles.header}
       data-home={route === "home"}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
+        if (open && e.key === "Escape") {
           setOpen(false);
           menu.current?.focus();
         }
@@ -155,7 +152,7 @@ function Navigation({
         className={styles.logo}
         href="#home"
         onClick={() => setOpen(false)}
-        aria-label="Utkarsh Kumar home"
+        aria-label={data.navigationText[route].join(" ") + " – Home"}
       >
         {data.navigationText[route][0]}
         <span>{data.navigationText[route][1]}</span>
@@ -183,7 +180,7 @@ function Navigation({
             aria-current={l.id === route ? "location" : undefined}
             onClick={() => setOpen(false)}
           >
-            {l.name}
+            {data.sections[l.id]}
           </a>
         ))}
       </nav>
@@ -199,12 +196,12 @@ function Navigation({
   );
 }
 
-function Surface() {
+function Surface({ data }: { data: Portfolio }) {
   return (
     <section id="home" className={styles.hero}>
       <div className={styles.sky} aria-hidden="true">
         <div className={styles.stars}>
-          {Array.from({ length: 175 }, (_, i) => (
+          {Array.from({ length: 85 }, (_, i) => (
             <i
               key={i}
               style={{
@@ -232,11 +229,11 @@ function Surface() {
           ))}
         </div>
       </div>
-      <div className={styles.reflection} aria-hidden="true" />
+      <Horizon />
       <div className={styles.intro}>
-        <p>Hey there 👋</p>
-        <h1>I’m Utkarsh Kumar</h1>
-        <p>DevOps &amp; Full-stack Engineer</p>
+        <p>{data.profile.greeting}</p>
+        <h1>I’m {data.profile.name}</h1>
+        <p>{data.profile.role}</p>
         <a href="#about">
           Dive in <ArrowDownIcon />
         </a>
@@ -245,56 +242,83 @@ function Surface() {
   );
 }
 
-function useDescent(paused: boolean) {
-  const [section, setSection] = useState<Section>("home");
-  const { setRoute } = useNavigationStore();
+function useDescent(data: Portfolio) {
+  const { route: section, setRoute } = useNavigationStore();
   useEffect(() => {
     const panels = zones.map((zone) => ({
       ...zone,
       element: document.getElementById(zone.id)!,
     }));
-    const surface = document.getElementById("home");
     const reading = document.getElementById("depth-reading");
+    const marks = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-depth]")
+    );
+    // Each sticky gallery has its own scroll distance and depth stops.
+    const galleries = panels
+      .filter(({ id }) => id === "experience" || id === "projects")
+      .map(({ element, id }) => ({
+        id,
+        element,
+        runway: element.querySelector<HTMLElement>("[data-runway]")!,
+        stops: Array.from(
+          element.querySelectorAll<HTMLElement>("[data-slide-stop]")
+        ),
+      }));
     let frame = 0;
-    let active: Section | undefined;
+    let active: Routes | undefined;
     function update() {
       frame = 0;
-      let current: Section = "home";
+      let current: Routes = "home";
       const height = window.innerHeight;
-      if (surface && window.scrollY <= height)
-        surface.style.setProperty(
-          "--sink",
-          paused ? "0" : String(Math.min(1, window.scrollY / height))
-        );
-      for (const { element, id, start, end } of panels) {
+      for (const { element, id } of panels) {
         const rect = element.getBoundingClientRect();
         if (rect.top <= height * 0.35) current = id;
-        if (rect.top > height || rect.bottom < 0) continue;
-        element.style.setProperty(
-          "--drift",
-          paused
-            ? "0px"
-            : Math.round(Math.max(-32, Math.min(32, -rect.top * 0.05))) + "px"
-        );
-        if (current === id && reading) {
-          const travel =
-            id === "footer" ? rect.height - height * 0.65 : rect.height;
-          const progress = Math.min(
-            1,
-            Math.max(0, (height * 0.35 - rect.top) / travel)
+      }
+      if (current !== "home" && reading) {
+        // Interpolate against the actual anchor positions, including expanded rows.
+        const remaining =
+          document.documentElement.scrollHeight - window.scrollY - height;
+        const scan =
+          height * (0.35 + 0.6 * Math.max(0, 1 - remaining / (height * 0.35)));
+        const positions = new Map<HTMLElement, number>();
+        for (const { element, runway, stops } of galleries) {
+          const travel = runway.offsetHeight;
+          if (!travel) continue;
+          const origin = element.getBoundingClientRect().top + height * 0.35;
+          stops.forEach((stop, index) =>
+            positions.set(stop, origin + (travel * index) / (stops.length - 1))
           );
-          const bottom =
-            window.scrollY + height >=
-            document.documentElement.scrollHeight - 1;
-          reading.textContent =
-            (bottom ? 1000 : Math.round(start + (end - start) * progress)) +
-            " m";
         }
+        let value = 0,
+          previousY = -Infinity;
+        for (const mark of marks) {
+          const bounds = mark.getBoundingClientRect();
+          const y = positions.get(mark) ?? bounds.top + bounds.height / 2;
+          const next = Number(mark.dataset.depth);
+          if (y > scan) {
+            if (Number.isFinite(previousY))
+              value += ((next - value) * (scan - previousY)) / (y - previousY);
+            break;
+          }
+          previousY = y;
+          value = next;
+        }
+        // A compact or paused stage has no scroll distance between slides.
+        // Its selected button is the depth anchor, even when it is offscreen.
+        const gallery = galleries.find(({ id }) => id === current);
+        if (gallery && !gallery.runway.offsetHeight) {
+          const selected = gallery.stops.find(
+            (stop) => stop.dataset.active === "true"
+          );
+          if (selected) value = Number(selected.dataset.depth);
+        }
+        const bottom =
+          window.scrollY + height >= document.documentElement.scrollHeight - 1;
+        reading.textContent = (bottom ? 1000 : Math.round(value)) + " m";
       }
       if (current !== active) {
         active = current;
-        setSection(current);
-        setRoute(current === "footer" ? "tools" : current);
+        setRoute(current);
       }
     }
     function schedule() {
@@ -302,31 +326,36 @@ function useDescent(paused: boolean) {
     }
     const observer = new ResizeObserver(schedule);
     panels.forEach((p) => observer.observe(p.element));
+
+    const selection = new MutationObserver(schedule);
+    galleries
+      .flatMap(({ stops }) => stops)
+      .forEach((stop) =>
+        selection.observe(stop, { attributeFilter: ["data-active"] })
+      );
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     update();
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      selection.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [paused, setRoute]);
+  }, [setRoute, data]);
   useEffect(() => {
     document.title =
       section === "home"
-        ? "Utkarsh Kumar | DevOps & Full-stack Engineer"
-        : (section === "footer"
-            ? "Contact"
-            : data.navigationText[section].join(" ")) + " | Utkarsh Kumar";
-  }, [section]);
-  return section;
+        ? data.profile.name + " | " + data.profile.role
+        : data.navigationText[section].join(" ") + " | " + data.profile.name;
+  }, [section, data]);
 }
 
-export function Dive() {
+export function Dive({ data }: { data: Portfolio }) {
   const [paused, setPaused] = useState(true);
-  const [submerged, setSubmerged] = useState(false);
-  const section = useDescent(paused);
+
+  useDescent(data);
   useEffect(() => {
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setPaused(preference.matches);
@@ -334,48 +363,71 @@ export function Dive() {
     preference.addEventListener("change", sync);
     return () => preference.removeEventListener("change", sync);
   }, []);
-  useEffect(() => {
-    if (section !== "home") setSubmerged(true);
-  }, [section]);
+
   return (
     <div className={styles.page} data-paused={paused}>
-      <Navigation paused={paused} toggle={() => setPaused(!paused)} />
+      <Navigation
+        data={data}
+        paused={paused}
+        toggle={() => setPaused(!paused)}
+      />
       <main>
-        <Surface />
-        {zones.map(({ id, name, art, start, end, Body }) => (
-          <section
-            key={id}
-            id={id}
-            aria-label={name}
-            className={styles.zone}
-            data-art={art}
-          >
-            <div
-              className={styles.paint}
-              style={{ backgroundImage: "url(/dive/" + art + ".webp)" }}
-            />
-            <div className={styles.layer}>
-              <div className={styles.ruler} aria-hidden="true">
-                <span>{start} m</span>
-                {(id === "about" || id === "tools" || id === "footer") &&
-                  [1, 2, 3].map((i) => (
-                    <span key={i} style={{ top: i * 25 + "%" }}>
-                      {start + ((end - start) * i) / 4} m
-                    </span>
-                  ))}
-                <span>{end.toLocaleString("en-US")} m</span>
+        <Surface data={data} />
+        <div className={styles.ocean}>
+          {zones.map(({ id, art, start, end, Body }) => (
+            <section
+              key={id}
+              id={id}
+              aria-label={data.sections[id]}
+              className={styles.zone}
+              data-art={art}
+            >
+              <div aria-hidden="true" className={styles.scenery}>
+                <div
+                  className={styles.seascape}
+                  style={{ backgroundImage: `url(/dive/${art}.webp)` }}
+                />
               </div>
-              {id !== "footer" && (
-                <h2 className={styles.heading}>
-                  {id === "about" ? "About me" : name}
-                </h2>
+              <div className={styles.layer}>
+                <div className={styles.ruler} aria-hidden="true">
+                  <span data-depth={start}>{start} m</span>
+                  {(id === "about" || id === "tools" || id === "footer") &&
+                    [1, 2, 3].map((i) => (
+                      <span
+                        key={i}
+                        data-depth={start + ((end - start) * i) / 4}
+                        style={{ top: i * 25 + "%" }}
+                      >
+                        {start + ((end - start) * i) / 4} m
+                      </span>
+                    ))}
+                  {id === "footer" && (
+                    <span data-depth={1000} style={{ top: "100%" }}>
+                      1,000 m
+                    </span>
+                  )}
+                </div>
+                {id !== "footer" && (
+                  <h2 className={styles.heading}>
+                    {id === "about" ? data.about.title : data.sections[id]}
+                  </h2>
+                )}
+                <Body data={data} paused={paused} />
+              </div>
+              {(id === "projects" || id === "experience") && (
+                <div
+                  aria-hidden="true"
+                  data-runway=""
+                  style={{
+                    height: Math.max(0, data[id].length - 1) * 115 + "vh",
+                  }}
+                />
               )}
-              <Body />
-            </div>
-          </section>
-        ))}
+            </section>
+          ))}
+        </div>
       </main>
-      {submerged && <Wildlife paused={paused} />}
+      <Wildlife paused={paused} />
     </div>
   );
 }

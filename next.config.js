@@ -4,11 +4,7 @@ const nextConfig = {
     appDir: true,
   },
   images: {
-    domains: [
-      "i.scdn.co",
-      "media.licdn.com",
-      "utkarshk-portfolio-images.s3.ap-southeast-1.amazonaws.com",
-    ],
+    domains: ["i.scdn.co"],
   },
 
   redirects: async () => {
@@ -36,6 +32,11 @@ const nextConfig = {
       {
         source: "/certifications",
         destination: "/#certifications",
+        permanent: true,
+      },
+      {
+        source: "/contact",
+        destination: "/#footer",
         permanent: true,
       },
       {
