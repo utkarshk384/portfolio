@@ -99,9 +99,9 @@ export const data: IData = {
         "Typescript",
       ],
       images: [
-        "/projects/ideal-travel-creations/hero.webp",
-        "/projects/ideal-travel-creations/middle-section.webp",
-        "/projects/ideal-travel-creations/testimonial.webp",
+        "/projects/ideal-travel-creations/home.webp",
+        "/projects/ideal-travel-creations/kingdom-of-bhutan.webp",
+        "/projects/ideal-travel-creations/traveler-testimonial.webp",
       ],
       figmaUrl: "",
     },
@@ -123,9 +123,9 @@ export const data: IData = {
         "Nginx",
       ],
       images: [
-        "/projects/moss-tech/hero.webp",
-        "/projects/moss-tech/course-list.webp",
-        "/projects/moss-tech/course.webp",
+        "/projects/moss-tech/home.webp",
+        "/projects/moss-tech/all-courses.webp",
+        "/projects/moss-tech/aws-fundamentals.webp",
       ],
       figmaUrl:
         "https://www.figma.com/design/PddCB2SJfoEn6wTPiCKY0W/Coder-s-One-Stop?node-id=0-1&t=u4xTqJlFdcDjLGh5-1",
