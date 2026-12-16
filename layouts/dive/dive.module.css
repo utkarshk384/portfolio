@@ -509,6 +509,10 @@
 .end a {
   font: italic bold clamp(20px, 1.9vw, 34px) Georgia, serif;
 }
+/* The resume row sits under the profile links. */
+.social + .social {
+  margin-top: 0.75em;
+}
 .social span {
   opacity: 0.8;
   cursor: default;

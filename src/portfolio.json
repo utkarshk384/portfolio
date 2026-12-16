@@ -38,11 +38,11 @@
       "highlights": [
         [
           "Internal",
-          "Built agentic internal tools for the Client."
+          "Built an agentic tool that helps users compare resources across multiple tenants in Azure."
         ],
         [
           "Certificate Renewal",
-          "Implemented ACME protocol to automate renewal of certificate."
+          "Implemented ACME automation on a custom dashboard to automate the process of renewing certificate."
         ],
         [
           "Disaster Recovery",
@@ -111,24 +111,57 @@
   ],
   "projects": [
     {
-      "githubUrl": "https://github.com/utkarshk384/ideal-travel-creations",
-      "title": "Ideal Travel Creations",
-      "projectUrl": "https://idealtravelcreations.utkarshk.dev",
+      "githubUrl": "",
+      "title": "Himalayan Hidden Trail",
+      "projectUrl": "https://himalayanhiddentrail.com",
       "technologies": [
-        "Strapi",
-        "NodeJS",
         "NextJS",
-        "Mysql",
         "AWS",
-        "Typescript"
+        "Fast API",
+        "Github Action",
+        "Nginx"
       ],
       "images": [
-        "/projects/ideal-travel-creations/home.webp",
-        "/projects/ideal-travel-creations/kingdom-of-bhutan.webp",
-        "/projects/ideal-travel-creations/traveler-testimonial.webp"
+        "/projects/himalayan-hidden-trail/home.webp"
       ],
       "figmaUrl": "",
-      "summary": "A travel guide to Bhutan with destinations and trip ideas."
+      "summary": "Worked on an end to end database migration tool that uses deterministic rules to map a source database into a target database. Used LangGraph to create the model and Langfuse for monitoring the application."
+    },
+    {
+      "githubUrl": "",
+      "title": "Moss Metadata Mapper",
+      "projectUrl": "https://www.moss-ai-mapper.com/",
+      "technologies": [
+        "Langgraph",
+        "Langfuse",
+        "AWS",
+        "React",
+        "Fast API",
+        "Vector Search",
+        "Github Action",
+        "Nginx"
+      ],
+      "images": [
+        "/projects/moss-metadata-mapper/home.webp"
+      ],
+      "figmaUrl": "",
+      "summary": "Worked on an end to end database migration tool that uses deterministic rules to map a source database into a target database. Used LangGraph to create the model and Langfuse for monitoring the application."
+    },
+    {
+      "githubUrl": "",
+      "title": "Abiozen",
+      "projectUrl": "https://abiozen.com/",
+      "technologies": [
+        "Terraform",
+        "AWS",
+        "Azure",
+        "Nginx"
+      ],
+      "images": [
+        "/projects/abiozen/home.webp"
+      ],
+      "figmaUrl": "",
+      "summary": "Designed the deployment files of the application that included 4 different microservices."
     },
     {
       "githubUrl": "",
@@ -152,40 +185,24 @@
       "summary": "Courses and articles on DevOps and data science."
     },
     {
-      "githubUrl": "",
-      "title": "Abiozen",
-      "projectUrl": "https://abiozen.com/",
+      "githubUrl": "https://github.com/utkarshk384/ideal-travel-creations",
+      "title": "Ideal Travel Creations",
+      "projectUrl": "https://idealtravelcreations.utkarshk.dev",
       "technologies": [
-        "Terraform",
+        "Strapi",
+        "NodeJS",
+        "NextJS",
+        "Mysql",
         "AWS",
-        "Azure",
-        "Nginx"
+        "Typescript"
       ],
       "images": [
-        "/projects/abiozen/home.webp"
+        "/projects/ideal-travel-creations/home.webp",
+        "/projects/ideal-travel-creations/kingdom-of-bhutan.webp",
+        "/projects/ideal-travel-creations/traveler-testimonial.webp"
       ],
       "figmaUrl": "",
-      "summary": "Designed the deployment files of the application that included 4 different microservices."
-    },
-    {
-      "githubUrl": "",
-      "title": "Moss Metadata Mapper",
-      "projectUrl": "https://www.moss-ai-mapper.com/",
-      "technologies": [
-        "Langgraph",
-        "Langfuse",
-        "AWS",
-        "React",
-        "Fast API",
-        "Vector Search",
-        "Github Action",
-        "Nginx"
-      ],
-      "images": [
-        "/projects/moss-metadata-mapper/home.webp"
-      ],
-      "figmaUrl": "",
-      "summary": "Worked on an end to end database migration tool that uses deterministic rules to map a source database into a target database. Used LangGraph to create the model and Langfuse for monitoring the application."
+      "summary": "A travel guide to Bhutan with destinations and trip ideas."
     }
   ],
   "profile": {
@@ -268,6 +285,7 @@
       "Prompt Engineering"
     ]
   },
+  "resumeUrl": "https://google.com",
   "contact": {
     "title": "Let's talk",
     "message": "Have a project in mind or a question about my work? I'd love to hear from you.",

@@ -16,6 +16,7 @@ import type { Routes } from "@/src/stores/navigation";
 import type { Portfolio } from "@/src/data";
 import { About, Experience, Projects, Certifications, Tools } from "./Content";
 import { Listening } from "./Listening";
+import { ResumeLink } from "./ResumeLink";
 import { Horizon } from "./Horizon";
 import styles from "./dive.module.css";
 
@@ -48,6 +49,7 @@ function Contact({ data }: { data: Portfolio }) {
               )
             )}
           </div>
+          <ResumeLink />
         </div>
         <Listening />
       </div>

@@ -5,6 +5,7 @@ import portfolio from "./portfolio.json";
 
 type Pair = [string, string];
 type PortfolioSource = {
+  resumeUrl: string;
   navigationText: Record<Routes, string[]>;
   sections: Record<Routes, string>;
   profile: {
@@ -89,8 +90,10 @@ function parsePortfolio(source: PortfolioSource) {
       validateDate(expiresAt, `certifications[${index}].expiresAt`);
     }
   });
+  // resumeUrl is country-restricted and must not reach the public data.
+  const { resumeUrl: _, ...publicSource } = source;
   return {
-    ...source,
+    ...publicSource,
     navigationText,
     experience: source.experience.map((job) => ({
       ...job,
